@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go (Golang) Masterclass | Tutorial de 4 Horas</title>
+    <link rel="icon" href="https://www.eia.edu.co/wp-content/uploads/2024/05/Favicon-new-100x100.webp" sizes="32x32">
+    <meta name="description" content="Aprende Go desde cero: qué es, concurrencia, structs, canales, punteros y más.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Highlight.js for Code Syntax -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="https://go.dev/blog/go-brand/Go-Logo/PNG/Go-Logo_Blue.png" alt="Go Logo" class="go-logo">
+                <h1>Go Masterclass</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#intro" class="active">1. Introducción a Go</a></li>
+                    <li><a href="#pros-cons">2. Ventajas y Logros</a></li>
+                    <li><a href="#installation">3. Instalación de Go</a></li>
+                    <li><a href="#modules">4. Go Modules y Paquetes</a></li>
+                    <li><a href="#types">5. Tipos y Arreglos</a></li>
+                    <li><a href="#basics">6. Sintaxis y Control</a></li>
+                    <li><a href="#io">7. Lectura: Consola y Archivos</a></li>
+                    <li><a href="#functions">8. Funciones y Punteros</a></li>
+                    <li><a href="#functional">9. Programación Funcional</a></li>
+                    <li><a href="#structs">10. Structs y Métodos</a></li>
+                    <li><a href="#concurrency">11. Concurrencia y Channels</a></li>
+                    <li><a href="#advanced">12. Algoritmos Avanzados</a></li>
+                    <li><a href="#exercises" class="text-primary font-bold" style="color: var(--primary); font-weight: bold; margin-top: 1rem;">🎯 13. Ejercicios Prácticos</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <p>Tutorial Intensivo - 4 Horas</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <header class="hero" style="display: flex; align-items: center; justify-content: space-between; gap: 2rem;">
+                <div class="hero-content">
+                    <h1>Domina Go (Golang) desde Cero</h1>
+                    <p>Un recorrido profundo por el lenguaje de Google que revolucionó la nube.</p>
+                </div>
+                <img src="https://go.dev/doc/gopher/frontpage.png" alt="Go Gopher" class="hero-gopher" style="width: 200px; filter: drop-shadow(0 10px 20px rgba(56, 189, 248, 0.3)); animation: float 3s ease-in-out infinite;">
+            </header>
+
+            <section id="intro" class="section">
+                <h2>1. ¿Qué es Go y por qué usarlo?</h2>
+                <div class="card">
+                    <h3>¿Qué es Go?</h3>
+                    <p>Go (o Golang) es un lenguaje de programación de código abierto creado por Google en 2009 por leyendas de la informática: Robert Griesemer, Rob Pike y Ken Thompson. Es un lenguaje compilado, estáticamente tipado, diseñado para ser simple, eficiente y altamente concurrente.</p>
+                </div>
+                
+                <div class="card">
+                    <h3>¿Por qué y dónde usarlo?</h3>
+                    <p>Go nació de la frustración con C++ y Java en sistemas grandes. Combina el rendimiento y la seguridad de un lenguaje compilado (como C++) con la velocidad de desarrollo de un lenguaje dinámico (como Python).</p>
+                    <p><strong>Dónde brilla:</strong></p>
+                    <ul>
+                        <li><strong>Desarrollo Backend:</strong> APIs RESTful, microservicios, servidores web de alto rendimiento.</li>
+                        <li><strong>Infraestructura y Cloud:</strong> Es el lenguaje de la nube por excelencia.</li>
+                        <li><strong>DevOps y Herramientas CLI:</strong> Creación de herramientas de línea de comandos rápidas y distribuibles como un único binario estático.</li>
+                        <li><strong>Procesamiento de datos:</strong> Tareas que requieren alta concurrencia.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="pros-cons" class="section">
+                <h2>2. Ventajas, Desventajas y Mayores Logros</h2>
+                
+                <div class="grid-2">
+                    <div class="card glass">
+                        <h3 class="text-success">Ventajas</h3>
+                        <ul class="feature-list">
+                            <li><strong>Concurrencia nativa:</strong> Goroutines y Channels hacen que el código asíncrono sea trivial y muy eficiente.</li>
+                            <li><strong>Rendimiento:</strong> Compila directamente a código máquina, logrando velocidades comparables a C/C++.</li>
+                            <li><strong>Binarios estáticos:</strong> Todo tu proyecto se compila en un solo archivo ejecutable, facilitando enormemente el despliegue.</li>
+                            <li><strong>Simplicidad:</strong> Posee una sintaxis minimalista con tan solo 25 palabras clave.</li>
+                            <li><strong>Garbage Collector ultrarrápido:</strong> Manejo de memoria automático optimizado para tener pausas de baja latencia.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card glass">
+                        <h3 class="text-danger">Desventajas</h3>
+                        <ul class="feature-list">
+                            <li><strong>Manejo de errores verboso:</strong> Repetir el patrón <code>if err != nil</code> puede resultar tedioso en bases de código grandes.</li>
+                            <li><strong>Paradigma:</strong> No es un lenguaje orientado a objetos tradicional (carece de clases y herencia tradicional).</li>
+                            <li><strong>Ecosistema joven:</strong> Aunque es masivo en Cloud, algunas librerías para interfaces gráficas de escritorio o nichos específicos aún están madurando.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card highlight-card mt-2">
+                    <h3>Mayores Logros (Hecho con Go)</h3>
+                    <p>Go es considerado el pilar de la infraestructura moderna de internet. Algunos de los proyectos más influyentes del mundo están escritos 100% en Go:</p>
+                    <div class="tags">
+                        <span>🐳 Docker</span>
+                        <span>☸️ Kubernetes</span>
+                        <span>☁️ Terraform</span>
+                        <span>📈 Prometheus</span>
+                        <span>👾 Twitch (Backend de Chat)</span>
+                        <span>🚗 Uber (Microservicios)</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="installation" class="section">
+                <h2>3. Instalación y Configuración Inicial</h2>
+                <p style="margin-bottom: 1.5rem;">Antes de empezar a programar, necesitamos instalar el compilador de Go en nuestro sistema.</p>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3><span style="font-size: 1.5rem;">🪟</span> Windows</h3>
+                        <ol style="margin-left: 1.5rem; margin-top: 1rem;">
+                            <li style="margin-bottom: 0.5rem;">Descarga el instalador MSI desde <a href="https://go.dev/dl/" target="_blank" style="color:var(--primary); text-decoration: none;">go.dev/dl/</a></li>
+                            <li style="margin-bottom: 0.5rem;">Ejecuta el instalador y sigue los pasos (añadirá Go a tu PATH).</li>
+                            <li style="margin-bottom: 0.5rem;">Abre una nueva terminal (CMD o PowerShell).</li>
+                        </ol>
+                    </div>
+                    <div class="card">
+                        <h3><span style="font-size: 1.5rem;">🍎</span> macOS</h3>
+                        <ol style="margin-left: 1.5rem; margin-top: 1rem;">
+                            <li style="margin-bottom: 0.5rem;">Usando Homebrew, abre la terminal y ejecuta:</li>
+                            <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-bash">brew install go</code></pre></div>
+                            <li style="margin-bottom: 0.5rem;">O descarga el paquete PKG oficial desde la web.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="card info-card" style="margin-top: 1.5rem;">
+                    <h3>Verificando la instalación</h3>
+                    <p>En cualquier sistema operativo, abre tu terminal y ejecuta:</p>
+                    <div class="code-block" style="margin: 1rem 0 0 0;">
+                        <pre style="padding: 1rem;"><code class="language-bash">go version</code></pre>
+                    </div>
+                    <p style="margin-top: 1rem; color: var(--success);">Si ves un mensaje como <code>go version go1.22.x</code>, ¡estás listo para programar!</p>
+                </div>
+            </section>
+
+            <section id="modules" class="section">
+                <h2>4. Go Modules y Gestión de Paquetes</h2>
+                <p>En el ecosistema moderno de Go, la gestión de dependencias y la estructuración de proyectos se realiza a través de <strong>Go Modules</strong>.</p>
+
+                <div class="grid-2">
+                    <div class="card glass">
+                        <h3 class="text-primary" style="color: var(--primary);">¿Qué es un Módulo?</h3>
+                        <p>Un módulo es una colección de paquetes de Go almacenados en un árbol de archivos con un archivo <code>go.mod</code> en su raíz. Este archivo define la ruta del módulo y las versiones exactas de las librerías externas que usa.</p>
+                        <p style="margin-top: 1rem;"><strong>¿Por qué usarlos?</strong></p>
+                        <ul class="feature-list" style="margin-top: 0.5rem;">
+                            <li>Garantizan que las compilaciones sean <strong>reproducibles</strong>.</li>
+                            <li>Permiten trabajar en proyectos en cualquier lugar (fuera del antiguo <code>GOPATH</code>).</li>
+                            <li>Descargan e instalan dependencias automáticamente al compilar o ejecutar el código.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card glass">
+                        <h3 class="text-primary" style="color: var(--primary);">Comandos Esenciales</h3>
+                        <p>Para iniciar un nuevo proyecto (crear el archivo <code>go.mod</code>), ejecuta en tu terminal:</p>
+                        <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-bash">go mod init github.com/tu-usuario/tu-proyecto</code></pre></div>
+                        <p style="margin-top: 1rem;">Para añadir una librería externa (por ejemplo, un framework web como Gin):</p>
+                        <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-bash">go get github.com/gin-gonic/gin</code></pre></div>
+                    </div>
+                </div>
+
+                <div class="card info-card" style="margin-top: 1.5rem;">
+                    <h3>💡 Archivos go.mod y go.sum</h3>
+                    <p>Cuando inicias un módulo e instalas dependencias, Go administrará dos archivos fundamentales:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li style="margin-bottom: 0.5rem;"><strong>go.mod</strong>: Contiene el nombre del módulo, la versión de Go utilizada y la lista de dependencias directas.</li>
+                        <li><strong>go.sum</strong>: Contiene los hashes criptográficos del contenido de cada dependencia. Esto garantiza la seguridad y que nadie haya alterado el código de terceros desde la última vez que se descargó.</li>
+                    </ul>
+                </div>
+
+                <div class="card mt-2">
+                    <h3>Creando e Importando tus Propios Paquetes</h3>
+                    <p>Para mantener un código limpio y escalable, no todo puede ir en <code>main.go</code>. Go permite dividir tu código en diferentes carpetas, donde cada carpeta representa un <strong>paquete</strong> diferente.</p>
+                    <p style="margin-top: 0.5rem;"><strong>Importaciones Locales vs Remotas:</strong> Aunque es común ver módulos nombrados como <code>github.com/usuario/proyecto</code>, no es obligatorio que estén en internet. Si estás haciendo un proyecto local, puedes nombrarlo como quieras al inicializarlo (ej. <code>go mod init miproyecto</code>) y luego importar tus carpetas usando ese prefijo local (ej. <code>"miproyecto/hospital"</code>).</p>
+                    <p style="margin-top: 0.5rem; margin-bottom: 1rem;"><strong>Regla de Oro de Visibilidad:</strong> Lo que empieza con <strong>Mayúscula es Público</strong> (exportable), y lo que empieza con <strong>minúscula es Privado</strong>. Esto aplica a variables, funciones y structs.</p>
+                    
+                    <div class="grid-2">
+                        <div class="code-block" style="margin: 0;">
+                            <div class="code-header">
+                                <span>hospital/medico.go</span>
+                            </div>
+                            <pre><code class="language-go">package hospital // Mismo nombre que la carpeta
+
+// El Struct y sus campos empiezan con Mayúscula
+type Medico struct {
+    Nombre       string
+    Especialidad string
+    Turno        string
+    // Si tuviéramos 'salario int', sería invisible afuera
+}
+
+// Función pública que retorna un Medico
+func NuevoMedico(n, e, t string) Medico {
+    return Medico{
+        Nombre:       n,
+        Especialidad: e,
+        Turno:        t,
+    }
+}</code></pre>
+                        </div>
+                        
+                        <div class="code-block" style="margin: 0;">
+                            <div class="code-header">
+                                <span>main.go</span>
+                            </div>
+                            <pre><code class="language-go">package main
+
+import (
+    "fmt"
+    // Importamos usando el nombre de nuestro módulo local
+    // (el nombre que le dimos al hacer go mod init miproyecto)
+    "miproyecto/hospital"
+)
+
+func main() {
+    // Instanciamos usando el paquete "hospital"
+    doc := hospital.NuevoMedico(
+        "Dr. House",
+        "Diagnóstico",
+        "Mañana",
+    )
+    
+    // Podemos acceder a los atributos públicos
+    fmt.Println("Médico:", doc.Nombre)
+    fmt.Println("Especialidad:", doc.Especialidad)
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="types" class="section">
+                <h2>5. Tipos de Datos y Arreglos</h2>
+                <p>Go es un lenguaje estáticamente tipado, lo que significa que el tipo de cada variable debe conocerse al momento de compilar. Esto ofrece seguridad y evita errores comunes (como sumar accidentalmente un entero con un string).</p>
+
+                <div class="card mt-2">
+                    <h3>Tipos de Datos Primitivos</h3>
+                    <ul class="feature-list" style="margin-top: 0.5rem; margin-bottom: 1rem;">
+                        <li><strong>Enteros:</strong> <code>int</code>, <code>int8</code>, <code>int16</code>, <code>int32</code>, <code>int64</code>. (Por defecto <code>int</code> toma 32 o 64 bits dependiendo del procesador). También existen sin signo (<code>uint</code>).</li>
+                        <li><strong>Flotantes:</strong> <code>float32</code> y <code>float64</code> (No existe un "float" genérico, siempre debes especificar su precisión).</li>
+                        <li><strong>Booleanos:</strong> <code>bool</code> (true o false). Su valor por defecto (Zero Value) es siempre <code>false</code>. En Go los booleanos son estrictos, no puedes tratarlos como números (0 o 1) como ocurre en C/C++. Sus operadores lógicos son <code>&&</code> (AND), <code>||</code> (OR) y <code>!</code> (NOT).</li>
+                        <li><strong>Cadenas:</strong> <code>string</code> (Una secuencia inmutable de bytes, codificada en UTF-8).</li>
+                        <li><strong>Byte y Rune:</strong> <code>byte</code> (alias de uint8) y <code>rune</code> (alias de int32, representa un solo caracter Unicode).</li>
+                    </ul>
+                </div>
+
+                <div class="grid-2 mt-2">
+                    <div class="card glass">
+                        <h3 class="text-primary">Vectores/Arreglos Estáticos</h3>
+                        <p>Los arreglos (arrays) en Go tienen un <strong>tamaño fijo</strong> que no puede cambiar. El tamaño es parte de su tipo:</p>
+                        <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-go">// Arreglo de exactamente 3 enteros
+var numeros [3]int
+numeros[0] = 10
+numeros[1] = 20
+
+// Inicialización rápida
+nombres := [2]string{"Alice", "Bob"}</code></pre></div>
+                    </div>
+
+                    <div class="card glass">
+                        <h3 class="text-primary">Slices (Anatomía a Fondo)</h3>
+                        <p>Los <strong>Slices</strong> son la estructura más importante de Go. A diferencia de un Array rígido, un Slice puede crecer. Pero bajo el capó, un Slice <strong>no guarda datos directamente</strong>, sino que es una "ventana" que mira hacia un Array estático oculto. Se compone de 3 partes:</p>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 0.5rem; font-size: 0.95rem;">
+                            <li><strong>Puntero:</strong> Apunta a la ubicación en memoria del array oculto.</li>
+                            <li><strong>Longitud (len):</strong> Cuántos elementos puedes ver.</li>
+                            <li><strong>Capacidad (cap):</strong> Cuánto espacio máximo hay en ese array oculto antes de llenarse.</li>
+                        </ul>
+                        <p style="font-size: 0.95rem;"><em>¿Qué pasa si la capacidad se llena?</em> La función <code>append()</code> mágicamente crea un nuevo array oculto del doble de tamaño, copia todo, y te devuelve el nuevo Slice.</p>
+                        <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-go">// Forma 1: Declaración literal
+frutas := []string{"Manzana"}
+
+// Forma 2: Con 'make' para optimizar rendimiento
+// make([]tipo, longitud, capacidad)
+// Evita crear arrays ocultos a cada rato si ya sabes que guardarás 100 elementos
+nombres := make([]string, 0, 100)
+
+nombres = append(nombres, "Alice")</code></pre></div>
+                    </div>
+                </div>
+
+                <div class="card mt-2">
+                    <h3>Vectores Mixtos con diferentes tipos (<code>any</code>)</h3>
+                    <p>Como Go es fuertemente tipado, un slice de <code>int</code> solo puede tener enteros. Sin embargo, a veces necesitas una lista mixta (como en Python o JS). Para lograrlo, usamos el tipo vacío especial <code>any</code> (que es un alias moderno de <code>interface{}</code>):</p>
+                    <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-go">func main() {
+    // Declaramos un slice que acepta "Cualquier cosa"
+    datosMixtos := []any{
+        "Hola",   // string
+        42,       // int
+        3.1416,   // float64
+        true,     // bool
+    }
+
+    // Al iterar sobre ellos, podemos imprimir su Valor (%v) y su Tipo (%T)
+    for _, dato := range datosMixtos {
+        fmt.Printf("Valor: %v | Tipo original: %T\n", dato, dato)
+    }
+}</code></pre></div>
+                </div>
+
+                <div class="card mt-2">
+                    <h3>Vectores de 2 Tipos Estrictos (Arrays de Structs)</h3>
+                    <p>Si no quieres usar el tipo genérico <code>any</code> porque necesitas seguridad estricta (por ejemplo, quieres forzosamente guardar un emparejamiento de <code>string</code> y <code>int</code>), la forma idiomática en Go es crear un <strong>Slice de Structs anónimos</strong>:</p>
+                    <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-go">func main() {
+    // Declaramos un vector que contiene objetos con un String y un Int
+    estudiantes := []struct {
+        Nombre string
+        Nota   int
+    }{
+        {"Alice", 95},
+        {"Bob", 80},
+    }
+
+    for _, est := range estudiantes {
+        fmt.Printf("El estudiante %s sacó %d\n", est.Nombre, est.Nota)
+    }
+}</code></pre></div>
+                </div>
+            </section>
+
+            <section id="basics" class="section">
+                <h2>6. Sintaxis Básica y Estructuras de Control</h2>
+                <p>El punto de entrada de cualquier programa en Go es el paquete <code>main</code> y su respectiva función <code>main</code>.</p>
+                
+                <div class="card info-card" style="margin-bottom: 2rem;">
+                    <h3>📝 Comentarios en Go</h3>
+                    <p>Documentar el código es fundamental. Go soporta dos tipos de comentarios:</p>
+                    <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+                        <li><strong>Línea simple:</strong> Usa <code>//</code> para comentar una sola línea.</li>
+                        <li><strong>Multilínea:</strong> Usa <code>/* ... */</code> para bloques de texto largos.</li>
+                    </ul>
+                </div>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>main.go</span>
+                        <button class="copy-btn">Copiar</button>
+                    </div>
+                    <pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+    // 1. Declaración de variables tradicional
+    var nombre string = "Mundo"
+    
+    // 2. Declaración corta (Go infiere el tipo de dato)
+    edad := 15 
+
+    fmt.Printf("Hola %s, Go tiene %d años de edad.\n", nombre, edad)
+
+    // Estructuras de Control: IF / ELSE
+    if edad >= 18 {
+        fmt.Println("Es mayor de edad")
+    } else {
+        fmt.Println("Es menor de edad")
+    }
+
+    // Estructuras de Control: FOR (El único bucle que existe en Go)
+    for i := 0; i < 3; i++ {
+        fmt.Println("Iteración número", i)
+    }
+
+    // Iterando sobre un Slice (lista dinámica) usando 'range'
+    frutas := []string{"Manzana", "Banana", "Cereza"}
+    for index, fruta := range frutas {
+        fmt.Printf("Índice %d: %s\n", index, fruta)
+    }
+}</code></pre>
+                </div>
+
+                <div class="grid-2 mt-2">
+                    <div class="card glass">
+                        <h3 class="text-primary">El bucle For como While</h3>
+                        <p>Go eliminó por completo la palabra reservada <code>while</code> por simplicidad. En su lugar, el bucle <code>for</code> asume este comportamiento cuando solo le das una condición:</p>
+                        <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-go">numero := 1
+// Esto equivale a un while(numero <= 3)
+for numero <= 3 {
+    fmt.Println(numero)
+    numero++
+}</code></pre></div>
+                    </div>
+
+                    <div class="card glass">
+                        <h3 class="text-primary">Switch-Case</h3>
+                        <p>El <code>switch</code> en Go es mucho más poderoso. No necesita <code>break</code> al final de cada caso (es automático) y puede evaluar condiciones (no solo variables fijas):</p>
+                        <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-go">dia := "martes"
+switch dia {
+case "lunes", "martes":
+    fmt.Println("Día de trabajo")
+default:
+    fmt.Println("Fin de semana o similar")
+}</code></pre></div>
+                    </div>
+                </div>
+
+                <div class="card mt-2">
+                    <h3>Diccionarios (Maps)</h3>
+                    <p>Los mapas son las estructuras clave-valor en Go (equivalentes a diccionarios en Python o JSON en JS). Son extremadamente rápidos y cruciales al desarrollar compiladores o intérpretes para almacenar tablas de símbolos (ej. Variables -> Valores).</p>
+                    <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-go">// make(map[TipoClave]TipoValor)
+tablaSimbolos := make(map[string]int)
+
+tablaSimbolos["edad"] = 25
+tablaSimbolos["peso"] = 70
+
+fmt.Println(tablaSimbolos["edad"]) // Imprime 25
+
+// Comprobar si una llave existe:
+valor, existe := tablaSimbolos["altura"]
+if !existe {
+    fmt.Println("La variable altura no ha sido declarada")
+}</code></pre></div>
+                </div>
+            </section>
+
+            <section id="io" class="section">
+                <h2>7. Entrada y Salida (I/O): Consola y Archivos</h2>
+                <p>Al construir aplicaciones robustas (especialmente intérpretes), leer comandos del usuario o leer archivos de texto con código fuente es el primer paso vital.</p>
+
+                <div class="grid-2">
+                    <div class="card glass">
+                        <h3 class="text-primary">Leer desde Consola</h3>
+                        <p>Para entradas simples puedes usar <code>fmt.Scanln</code>. Sin embargo, para textos que contienen espacios, el paquete <code>bufio</code> es el estándar industrial en Go:</p>
+                        <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-go">import (
+    "bufio"
+    "fmt"
+    "os"
+)
+
+func main() {
+    reader := bufio.NewReader(os.Stdin)
+    fmt.Print("Escribe tu comando: ")
+    
+    // Lee hasta que el usuario presione Enter
+    texto, _ := reader.ReadString('\n')
+    fmt.Println("Recibido:", texto)
+}</code></pre></div>
+                    </div>
+
+                    <div class="card glass">
+                        <h3 class="text-primary">Leer desde Archivos</h3>
+                        <p>Para leer todo el contenido de un archivo a la memoria (perfecto si haces un analizador léxico o *Lexer* para pasarle el código fuente entero):</p>
+                        <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-go">import (
+    "fmt"
+    "os"
+)
+
+func main() {
+    // os.ReadFile lee todo el archivo de una vez
+    bytes, err := os.ReadFile("codigo_fuente.txt")
+    if err != nil {
+        fmt.Println("Error leyendo archivo:", err)
+        return
+    }
+    
+    // Convertimos los bytes crudos a String
+    contenido := string(bytes)
+    fmt.Println(contenido)
+}</code></pre></div>
+                    </div>
+                </div>
+
+                <div class="card mt-2">
+                    <h3>Escribir en Archivos</h3>
+                    <p>Al igual que para leer, Go tiene la función extremadamente práctica <code>os.WriteFile</code> para escribir (o crear) un archivo directamente. Esto es vital si tu intérprete necesita exportar resultados, generar logs o guardar código objeto/assembler:</p>
+                    <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-go">import (
+    "fmt"
+    "os"
+)
+
+func main() {
+    texto := "Este es el resultado de mi compilador...\n¡Sintaxis correcta!"
+    
+    // os.WriteFile crea o sobreescribe el archivo de una sola pasada.
+    // Convertimos el string a []byte. El '0644' son los permisos Unix de archivo.
+    err := os.WriteFile("resultado.txt", []byte(texto), 0644)
+    
+    if err != nil {
+        fmt.Println("Error escribiendo archivo:", err)
+        return
+    }
+    
+    fmt.Println("¡Archivo resultado.txt creado y guardado con éxito!")
+}</code></pre></div>
+                </div>
+            </section>
+
+            <section id="functions" class="section">
+                <h2>8. Funciones y Punteros</h2>
+                <p>A diferencia de lenguajes como C o Java, las funciones en Go pueden devolver <strong>múltiples valores</strong> al mismo tiempo. Además, Go soporta <strong>punteros</strong> explícitos, los cuales nos permiten pasar referencias de memoria en lugar de copiar valores enormes, mejorando el rendimiento.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>funciones.go</span>
+                        <button class="copy-btn">Copiar</button>
+                    </div>
+                    <pre><code class="language-go">package main
+
+import "fmt"
+
+// Función con múltiples retornos (muy común para retornar resultado y un posible error)
+func dividir(a, b float64) (float64, error) {
+    if b == 0 {
+        // Retornamos 0 y un error formateado
+        return 0, fmt.Errorf("no se puede dividir por cero")
+    }
+    return a / b, nil // nil representa la ausencia de error
+}
+
+// Función que recibe un puntero (*int) para poder modificar la variable original
+func incrementar(numero *int) {
+    *numero = *numero + 1 // Desreferenciamos usando * para alterar el valor en memoria
+}
+
+func main() {
+    // Capturamos los dos retornos de la función
+    resultado, err := dividir(10, 2)
+    if err != nil {
+        fmt.Println("Error:", err)
+    } else {
+        fmt.Println("Resultado de la división:", resultado)
+    }
+
+    contador := 0
+    fmt.Println("Contador antes:", contador)
+    
+    // Pasamos la dirección de memoria de la variable usando el operador &
+    incrementar(&contador)
+    
+    fmt.Println("Contador después:", contador) // Imprimirá 1
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="functional" class="section">
+                <h2>9. Programación Funcional en Go</h2>
+                <p>Aunque Go no es un lenguaje funcional puro, tiene un excelente soporte para tratar a las funciones como <strong>Ciudadanos de Primera Clase</strong> (First-Class Citizens). Puedes asignar funciones a variables, pasarlas como argumentos o retornarlas desde otras funciones (Higher-Order Functions y Closures).</p>
+
+                <div class="card mt-2">
+                    <h3>Closures y Funciones Anónimas</h3>
+                    <div class="code-block" style="margin: 0.5rem 0;">
+                        <div class="code-header">
+                            <span>funcional.go</span>
+                            <button class="copy-btn">Copiar</button>
+                        </div>
+                        <pre><code class="language-go">package main
+
+import "fmt"
+
+// Función que retorna OTRA función (Closure)
+func generadorSecuencia() func() int {
+    i := 0
+    return func() int {
+        i++ // La función interna "recuerda" y modifica la variable externa
+        return i
+    }
+}
+
+// Higher-Order Function (Recibe una función como argumento)
+func ejecutarOperacion(a, b int, operacion func(int, int) int) int {
+    return operacion(a, b)
+}
+
+func main() {
+    // 1. Closures
+    siguienteNumero := generadorSecuencia()
+    fmt.Println(siguienteNumero()) // Imprime: 1
+    fmt.Println(siguienteNumero()) // Imprime: 2
+    fmt.Println(siguienteNumero()) // Imprime: 3
+
+    // 2. Funciones Anónimas pasadas como argumento
+    // Le pasamos una función que suma
+    resultadoSuma := ejecutarOperacion(10, 5, func(x, y int) int {
+        return x + y
+    })
+    
+    // Le pasamos una función que multiplica
+    resultadoMultiplicacion := ejecutarOperacion(10, 5, func(x, y int) int {
+        return x * y
+    })
+
+    fmt.Println("Suma:", resultadoSuma)
+    fmt.Println("Multiplicación:", resultadoMultiplicacion)
+}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="structs" class="section">
+                <h2>10. Structs y Métodos</h2>
+                <p>Go decide no implementar "Clases". En su lugar, fomenta la composición utilizando <code>structs</code> para agrupar datos. Puedes asociar comportamiento a estos datos mediante <strong>métodos</strong> (funciones con un "receiver").</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>structs.go</span>
+                        <button class="copy-btn">Copiar</button>
+                    </div>
+                    <pre><code class="language-go">package main
+
+import "fmt"
+
+// Definición de un Struct para modelar un objeto
+type Usuario struct {
+    Nombre string
+    Email  string
+    Edad   int
+    Activo bool
+}
+
+// Método asociado al struct Usuario (Receiver)
+// Usamos un puntero (*Usuario) como receiver para poder modificar el struct original
+func (u *Usuario) Desactivar() {
+    u.Activo = false
+}
+
+// Este método usa un receiver por valor (crea una copia local, no altera el original)
+func (u Usuario) Saludar() {
+    fmt.Printf("Hola, soy %s y mi email es %s\n", u.Nombre, u.Email)
+}
+
+func main() {
+    // Instanciación del struct
+    user1 := Usuario{
+        Nombre: "Ana Turing",
+        Email:  "ana@example.com",
+        Edad:   28,
+        Activo: true,
+    }
+
+    user1.Saludar()
+    
+    fmt.Println("Estado antes:", user1.Activo)
+    user1.Desactivar() // Llamada al método
+    fmt.Println("Estado después:", user1.Activo)
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="concurrency" class="section">
+                <h2>11. Concurrencia: Goroutines y Channels</h2>
+                <p>La concurrencia es el superpoder de Go. Una <strong>Goroutine</strong> es una función que se ejecuta de forma asíncrona pero que consume poquísima memoria (unos 2KB), por lo que puedes levantar millones. Los <strong>Channels</strong> son canales de comunicación seguros para pasar datos entre goroutines sin usar bloqueos o Mutex.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>concurrencia.go</span>
+                        <button class="copy-btn">Copiar</button>
+                    </div>
+                    <pre><code class="language-go">package main
+
+import (
+    "fmt"
+    "time"
+)
+
+// Una tarea simulada que toma tiempo, recibe un canal de comunicación
+func procesarDatos(id int, canal chan string) {
+    fmt.Printf("▶️ Iniciando proceso pesado %d...\n", id)
+    time.Sleep(time.Second * 2) // Simulamos una consulta lenta a base de datos
+    
+    // Enviamos el resultado al canal utilizando el operador <-
+    canal <- fmt.Sprintf("✅ Proceso %d completado exitosamente", id)
+}
+
+func main() {
+    fmt.Println("Inicio del programa principal")
+    
+    // Creamos un canal de tipo string
+    mensajes := make(chan string)
+
+    // Lanzamos 3 goroutines (se ejecutan al mismo tiempo de manera no bloqueante)
+    go procesarDatos(1, mensajes)
+    go procesarDatos(2, mensajes)
+    go procesarDatos(3, mensajes)
+
+    // Esperamos y recibimos los 3 mensajes que lleguen por el canal
+    for i := 0; i < 3; i++ {
+        msg := <-mensajes
+        fmt.Println(msg)
+    }
+
+    fmt.Println("Fin del programa principal")
+}</code></pre>
+                </div>
+                
+                <div class="card mt-2 info-card">
+                    <h3>💡 La Magia de la Concurrencia</h3>
+                    <p>Al anteponer la palabra clave <code>go</code>, la función <code>procesarDatos</code> se desprende y trabaja en el fondo. El programa principal avanzaría y terminaría inmediatamente, pero al forzarlo a leer del <code>canal</code> 3 veces, logramos que espere a que todas las tareas reporten su finalización de forma segura y sin corromper la memoria.</p>
+                </div>
+            </section>
+
+            <section id="advanced" class="section">
+                <h2>12. Algoritmos Avanzados y Estructuras de Datos</h2>
+                <p>Go no solo sirve para microservicios web; su eficiencia y manejo de punteros lo hacen increíble para implementar estructuras de datos clásicas y algoritmos complejos.</p>
+
+                <div class="card">
+                    <h3>Estructura: Lista Doblemente Enlazada</h3>
+                    <p>Una lista donde cada nodo conoce a su anterior y a su siguiente, aprovechando el manejo directo de <strong>punteros</strong> de Go.</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>lista_doble.go</span>
+                            <button class="copy-btn">Copiar</button>
+                        </div>
+                        <pre><code class="language-go">package main
+
+import "fmt"
+
+type Nodo struct {
+    Valor     int
+    Anterior  *Nodo
+    Siguiente *Nodo
+}
+
+type ListaDoble struct {
+    Cabeza *Nodo
+    Cola   *Nodo
+}
+
+func (l *ListaDoble) Agregar(valor int) {
+    nuevoNodo := &Nodo{Valor: valor}
+    if l.Cabeza == nil {
+        l.Cabeza = nuevoNodo
+        l.Cola = nuevoNodo
+    } else {
+        l.Cola.Siguiente = nuevoNodo
+        nuevoNodo.Anterior = l.Cola
+        l.Cola = nuevoNodo
+    }
+}
+
+func (l *ListaDoble) Imprimir() {
+    actual := l.Cabeza
+    for actual != nil {
+        fmt.Printf("%d <-> ", actual.Valor)
+        actual = actual.Siguiente
+    }
+    fmt.Println("nil")
+}
+
+func main() {
+    lista := ListaDoble{}
+    lista.Agregar(10)
+    lista.Agregar(20)
+    lista.Agregar(30)
+    
+    lista.Imprimir() // 10 <-> 20 <-> 30 <-> nil
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="card mt-2">
+                    <h3>Algoritmo: Camino más corto (Dijkstra)</h3>
+                    <p>Un ejemplo de cómo implementar el algoritmo de Dijkstra usando mapas y slices en Go para encontrar la ruta más corta en un grafo ponderado.</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>dijkstra.go</span>
+                            <button class="copy-btn">Copiar</button>
+                        </div>
+                        <pre><code class="language-go">package main
+
+import (
+    "fmt"
+    "math"
+)
+
+type Grafo struct {
+    Vertices map[string]map[string]int
+}
+
+func (g *Grafo) Dijkstra(origen string) map[string]int {
+    distancias := make(map[string]int)
+    visitados := make(map[string]bool)
+
+    // Inicializar distancias a infinito
+    for v := range g.Vertices {
+        distancias[v] = math.MaxInt32
+    }
+    distancias[origen] = 0
+
+    for i := 0; i < len(g.Vertices); i++ {
+        // Encontrar el vértice no visitado con la menor distancia
+        nodoActual := ""
+        minDistancia := math.MaxInt32
+        
+        for nodo, dist := range distancias {
+            if !visitados[nodo] && dist <= minDistancia {
+                minDistancia = dist
+                nodoActual = nodo
+            }
+        }
+
+        if nodoActual == "" { break }
+        visitados[nodoActual] = true
+
+        // Actualizar las distancias a los vecinos
+        for vecino, peso := range g.Vertices[nodoActual] {
+            nuevaDist := distancias[nodoActual] + peso
+            if nuevaDist < distancias[vecino] {
+                distancias[vecino] = nuevaDist
+            }
+        }
+    }
+    return distancias
+}
+
+func main() {
+    g := Grafo{
+        Vertices: map[string]map[string]int{
+            "A": {"B": 4, "C": 2},
+            "B": {"A": 4, "C": 1, "D": 5},
+            "C": {"A": 2, "B": 1, "D": 8, "E": 10},
+            "D": {"B": 5, "C": 8, "E": 2},
+            "E": {"C": 10, "D": 2},
+        },
+    }
+
+    origen := "A"
+    distancias := g.Dijkstra(origen)
+
+    fmt.Printf("Distancias más cortas desde '%s':\n", origen)
+    for nodo, dist := range distancias {
+        fmt.Printf("A %s: %d\n", nodo, dist)
+    }
+}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="exercises" class="section">
+                <h2>🎯 13. Ejercicios Prácticos</h2>
+                <p style="margin-bottom: 2rem;">La mejor forma de aprender es programando. Aquí tienes tres ejercicios de dificultad progresiva. ¡Intenta resolverlos en tu editor antes de ver la solución!</p>
+                
+                <div class="card exercise-card" style="border-left: 4px solid #10b981;">
+                    <div class="exercise-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="margin: 0;">Ejercicio 1: FizzBuzz en Go</h3>
+                        <span style="background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.85rem; font-weight: bold;">🟢 Fácil</span>
+                    </div>
+                    <p>Escribe un programa que imprima los números del 1 al 20. Para múltiplos de 3 imprime "Fizz", para múltiplos de 5 imprime "Buzz", y para múltiplos de ambos imprime "FizzBuzz".</p>
+                    <details style="margin-top: 1.5rem; cursor: pointer;">
+                        <summary style="color: var(--primary); font-weight: 500;">Ver Solución Sugerida</summary>
+                        <div class="code-block mt-2">
+                            <pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+    for i := 1; i <= 20; i++ {
+        if i%3 == 0 && i%5 == 0 {
+            fmt.Println("FizzBuzz")
+        } else if i%3 == 0 {
+            fmt.Println("Fizz")
+        } else if i%5 == 0 {
+            fmt.Println("Buzz")
+        } else {
+            fmt.Println(i)
+        }
+    }
+}</code></pre>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="card exercise-card" style="border-left: 4px solid #f59e0b;">
+                    <div class="exercise-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="margin: 0;">Ejercicio 2: Gestor de Tareas</h3>
+                        <span style="background: rgba(245, 158, 11, 0.2); color: #f59e0b; padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.85rem; font-weight: bold;">🟡 Medio</span>
+                    </div>
+                    <p>Crea un struct llamado <code>Tarea</code> con campos <code>Titulo</code>, <code>Descripcion</code> y <code>Completada</code>. Crea un método <code>MarcarCompletada()</code> que cambie el estado a <code>true</code> usando un puntero receiver.</p>
+                    <details style="margin-top: 1.5rem; cursor: pointer;">
+                        <summary style="color: var(--primary); font-weight: 500;">Ver Solución Sugerida</summary>
+                        <div class="code-block mt-2">
+                            <pre><code class="language-go">package main
+
+import "fmt"
+
+type Tarea struct {
+    Titulo      string
+    Descripcion string
+    Completada  bool
+}
+
+func (t *Tarea) MarcarCompletada() {
+    t.Completada = true
+}
+
+func main() {
+    miTarea := Tarea{
+        Titulo:      "Aprender Go",
+        Descripcion: "Terminar el tutorial",
+        Completada:  false,
+    }
+    
+    fmt.Printf("Antes: %+v\n", miTarea)
+    miTarea.MarcarCompletada()
+    fmt.Printf("Después: %+v\n", miTarea)
+}</code></pre>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="card exercise-card" style="border-left: 4px solid #ef4444;">
+                    <div class="exercise-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="margin: 0;">Ejercicio 3: Ping Pong Concurrente</h3>
+                        <span style="background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.85rem; font-weight: bold;">🔴 Difícil</span>
+                    </div>
+                    <p>Crea dos Goroutines. Una envía "Ping" a un canal cada medio segundo, la otra lee del canal e imprime el mensaje. Asegúrate de que el programa principal no termine inmediatamente.</p>
+                    <details style="margin-top: 1.5rem; cursor: pointer;">
+                        <summary style="color: var(--primary); font-weight: 500;">Ver Solución Sugerida</summary>
+                        <div class="code-block mt-2">
+                            <pre><code class="language-go">package main
+
+import (
+    "fmt"
+    "time"
+)
+
+func pinger(c chan string) {
+    for {
+        c <- "Ping"
+        time.Sleep(time.Millisecond * 500)
+    }
+}
+
+func ponger(c chan string) {
+    for {
+        msg := <-c
+        fmt.Println(msg)
+        // Simulando procesamiento
+        time.Sleep(time.Millisecond * 500)
+    }
+}
+
+func main() {
+    var c chan string = make(chan string)
+
+    go pinger(c)
+    go ponger(c)
+
+    // Detenemos la ejecución principal
+    var input string
+    fmt.Scanln(&input)
+}</code></pre>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/go.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
