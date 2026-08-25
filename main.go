@@ -48,4 +48,32 @@ func main() {
 	default:
 		fmt.Println("Token desconocido")
 	}
+	naoko := &Mangaka{
+		Nombre: "Naoko Takeuchi",
+		Pais:   "Japón",
+	}
+
+	hiromu := &Mangaka{
+		Nombre: "Hiromu Arakawa",
+		Pais:   "Japón",
+	}
+
+	obra1 := naoko.CrearObra("Sailor Moon", "Fantasía", 60)
+	obra2 := hiromu.CrearObra("Fullmetal Alchemist", "Aventura", 116)
+	obra3 := hiromu.CrearObra("Silver Spoon", "Comedia", 131)
+
+	fmt.Println(obra1.Resumen())
+	fmt.Println(obra2.Resumen())
+	fmt.Println(obra3.Resumen())
+
+	fmt.Printf(
+		"%s tiene %d obras registradas\n",
+		hiromu.Nombre,
+		len(hiromu.Obras),
+	)
+
+	fmt.Printf(
+		"Total de capítulos: %d\n",
+		hiromu.TotalCapitulos(),
+	)
 }

@@ -594,103 +594,311 @@ func main() {
 
             <section id="structs" class="section">
                 <h2>10. Structs y Métodos</h2>
-                <p>Go decide no implementar "Clases". En su lugar, fomenta la composición utilizando <code>structs</code> para agrupar datos. Puedes asociar comportamiento a estos datos mediante <strong>métodos</strong> (funciones con un "receiver").</p>
+                <p class="section-lead">Go no utiliza clases como Java. En su lugar, combina <code>structs</code>, métodos, punteros y composición para representar entidades con datos y comportamiento.</p>
+
+                <div class="relationship-diagram" aria-label="Relación de uno a muchos entre Mangaka y Obra">
+                    <div class="entity-box">
+                        <span class="entity-icon">✍️</span>
+                        <div><strong>Mangaka</strong><small>Nombre · País · Obras</small></div>
+                    </div>
+                    <div class="relationship-arrow">
+                        <span>1</span><div class="arrow-line"></div><span>crea</span><div class="arrow-line"></div><span>0..*</span>
+                    </div>
+                    <div class="entity-box">
+                        <span class="entity-icon">📚</span>
+                        <div><strong>Obra</strong><small>Título · Género · Capítulos · Autor</small></div>
+                    </div>
+                </div>
+
+                <div class="card info-card">
+                    <h3>Caso de estudio: un mangaka crea muchas obras</h3>
+                    <p>La relación es <strong>uno a muchos</strong>: un <code>Mangaka</code> contiene un slice de obras y cada <code>Obra</code> conserva un puntero hacia su autor. El método <code>CrearObra</code> construye y conecta ambos objetos.</p>
+                </div>
 
                 <div class="code-block">
                     <div class="code-header">
-                        <span>structs.go</span>
+                        <span>mangakas_obras.go</span>
                         <button class="copy-btn">Copiar</button>
                     </div>
                     <pre><code class="language-go">package main
 
 import "fmt"
 
-// Definición de un Struct para modelar un objeto
-type Usuario struct {
+// Un mangaka puede tener muchas obras.
+type Mangaka struct {
     Nombre string
-    Email  string
-    Edad   int
-    Activo bool
+    Pais   string
+    Obras  []*Obra
 }
 
-// Método asociado al struct Usuario (Receiver)
-// Usamos un puntero (*Usuario) como receiver para poder modificar el struct original
-func (u *Usuario) Desactivar() {
-    u.Activo = false
+// Cada obra conoce a su autor.
+type Obra struct {
+    Titulo    string
+    Genero    string
+    Capitulos int
+    Autor     *Mangaka
 }
 
-// Este método usa un receiver por valor (crea una copia local, no altera el original)
-func (u Usuario) Saludar() {
-    fmt.Printf("Hola, soy %s y mi email es %s\n", u.Nombre, u.Email)
+// Receiver por puntero: modifica el mangaka original.
+func (m *Mangaka) CrearObra(titulo, genero string, capitulos int) *Obra {
+    nuevaObra := &Obra{
+        Titulo:    titulo,
+        Genero:    genero,
+        Capitulos: capitulos,
+        Autor:     m,
+    }
+
+    m.Obras = append(m.Obras, nuevaObra)
+    return nuevaObra
+}
+
+// Receiver por valor: solamente consulta información.
+func (m Mangaka) TotalCapitulos() int {
+    total := 0
+    for _, obra := range m.Obras {
+        total += obra.Capitulos
+    }
+    return total
+}
+
+func (o Obra) Resumen() string {
+    return fmt.Sprintf("%s — %s (%d capítulos)",
+        o.Titulo, o.Autor.Nombre, o.Capitulos)
 }
 
 func main() {
-    // Instanciación del struct
-    user1 := Usuario{
-        Nombre: "Ana Turing",
-        Email:  "ana@example.com",
-        Edad:   28,
-        Activo: true,
-    }
+    naoko := &Mangaka{Nombre: "Naoko Takeuchi", Pais: "Japón"}
+    hiromu := &Mangaka{Nombre: "Hiromu Arakawa", Pais: "Japón"}
 
-    user1.Saludar()
-    
-    fmt.Println("Estado antes:", user1.Activo)
-    user1.Desactivar() // Llamada al método
-    fmt.Println("Estado después:", user1.Activo)
+    obra1 := naoko.CrearObra("Sailor Moon", "Fantasía", 60)
+    obra2 := hiromu.CrearObra("Fullmetal Alchemist", "Aventura", 116)
+    obra3 := hiromu.CrearObra("Silver Spoon", "Comedia", 131)
+
+    fmt.Println(obra1.Resumen())
+    fmt.Println(obra2.Resumen())
+    fmt.Println(obra3.Resumen())
+
+    fmt.Printf("%s tiene %d obras registradas\n",
+        hiromu.Nombre, len(hiromu.Obras))
+    fmt.Printf("Total de capítulos: %d\n", hiromu.TotalCapitulos())
 }</code></pre>
+                </div>
+
+                <div class="grid-2 teaching-points">
+                    <div class="card glass compact-card">
+                        <h3>Receiver por valor</h3>
+                        <code>func (m Mangaka) TotalCapitulos()</code>
+                        <p>Trabaja con una copia. Es apropiado cuando el método solamente consulta datos.</p>
+                    </div>
+                    <div class="card glass compact-card">
+                        <h3>Receiver por puntero</h3>
+                        <code>func (m *Mangaka) CrearObra()</code>
+                        <p>Accede al objeto original. Es apropiado cuando el método debe modificar su estado.</p>
+                    </div>
                 </div>
             </section>
 
             <section id="concurrency" class="section">
                 <h2>11. Concurrencia: Goroutines y Channels</h2>
-                <p>La concurrencia es el superpoder de Go. Una <strong>Goroutine</strong> es una función que se ejecuta de forma asíncrona pero que consume poquísima memoria (unos 2KB), por lo que puedes levantar millones. Los <strong>Channels</strong> son canales de comunicación seguros para pasar datos entre goroutines sin usar bloqueos o Mutex.</p>
+                <p class="section-lead">La concurrencia permite organizar varias tareas que progresan durante el mismo periodo. Go las ejecuta mediante <strong>goroutines</strong> y permite que se comuniquen y sincronicen mediante <strong>channels</strong>.</p>
+
+                <div class="concept-grid">
+                    <article class="concept-item"><span>🧩</span><h3>Concurrencia</h3><p>Varias tareas avanzan durante el mismo periodo.</p></article>
+                    <article class="concept-item"><span>⚡</span><h3>Paralelismo</h3><p>Varias tareas se ejecutan al mismo tiempo en distintos núcleos.</p></article>
+                    <article class="concept-item"><span>🐹</span><h3>Goroutine</h3><p>Función ligera administrada por el runtime de Go.</p></article>
+                    <article class="concept-item"><span>📨</span><h3>Channel</h3><p>Conducto tipado para transferir datos y sincronizar tareas.</p></article>
+                </div>
+
+                <div class="card concurrency-comparison">
+                    <h3>Concurrencia no significa necesariamente paralelismo</h3>
+                    <div class="comparison-row"><strong>Concurrencia</strong><span>Una persona alterna entre revisar, traducir y diagramar tres obras.</span></div>
+                    <div class="comparison-row"><strong>Paralelismo</strong><span>Tres personas trabajan simultáneamente, cada una en una obra diferente.</span></div>
+                </div>
+
+                <div class="channel-flow" aria-label="Flujo de comunicación mediante un channel">
+                    <div class="flow-node"><small>main</small><strong>crea tareas</strong></div>
+                    <div class="flow-connector">go</div>
+                    <div class="flow-node"><small>goroutines</small><strong>analizan obras</strong></div>
+                    <div class="flow-connector">&lt;-</div>
+                    <div class="flow-node accent"><small>channel</small><strong>transporta resultados</strong></div>
+                    <div class="flow-connector">&lt;-</div>
+                    <div class="flow-node"><small>main</small><strong>recibe e imprime</strong></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card glass compact-card">
+                        <h3>Sintaxis mínima</h3>
+                        <div class="syntax-line"><span>Crear</span><code>c := make(chan string)</code></div>
+                        <div class="syntax-line"><span>Enviar</span><code>c &lt;- "mensaje"</code></div>
+                        <div class="syntax-line"><span>Recibir</span><code>msg := &lt;-c</code></div>
+                        <div class="syntax-line"><span>Cerrar</span><code>close(c)</code></div>
+                    </div>
+                    <div class="card glass compact-card">
+                        <h3>¿Quién espera a quién?</h3>
+                        <p>En un channel <strong>sin búfer</strong>, el envío espera un receptor y la recepción espera un emisor. Ese encuentro comunica el dato y también sincroniza las goroutines.</p>
+                    </div>
+                </div>
 
                 <div class="code-block">
                     <div class="code-header">
-                        <span>concurrencia.go</span>
+                        <span>channel_minimo.go</span>
+                        <button class="copy-btn">Copiar</button>
+                    </div>
+                    <pre><code class="language-go">package main
+
+import "fmt"
+
+// chan&lt;- string: la función solamente puede enviar.
+func publicar(titulo string, salida chan&lt;- string) {
+    salida &lt;- "Obra publicada: " + titulo
+}
+
+func main() {
+    mensajes := make(chan string)
+
+    // La palabra go inicia una nueva goroutine.
+    go publicar("La aventura de Gopher", mensajes)
+
+    // main espera hasta recibir un mensaje.
+    mensaje := &lt;-mensajes
+    fmt.Println(mensaje)
+}</code></pre>
+                </div>
+
+                <div class="card highlight-card">
+                    <h3>Ejemplo integrado: analizar las obras concurrentemente</h3>
+                    <p>Cada obra se procesa en una goroutine. Al terminar, envía un <code>Resultado</code> al channel. <code>WaitGroup</code> controla cuándo finalizaron todas las tareas y entonces se cierra el canal.</p>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>editorial_concurrente.go</span>
                         <button class="copy-btn">Copiar</button>
                     </div>
                     <pre><code class="language-go">package main
 
 import (
     "fmt"
+    "sync"
     "time"
 )
 
-// Una tarea simulada que toma tiempo, recibe un canal de comunicación
-func procesarDatos(id int, canal chan string) {
-    fmt.Printf("▶️ Iniciando proceso pesado %d...\n", id)
-    time.Sleep(time.Second * 2) // Simulamos una consulta lenta a base de datos
-    
-    // Enviamos el resultado al canal utilizando el operador <-
-    canal <- fmt.Sprintf("✅ Proceso %d completado exitosamente", id)
+type Mangaka struct {
+    Nombre string
+}
+
+type Obra struct {
+    Titulo    string
+    Capitulos int
+    Autor     *Mangaka
+}
+
+type Resultado struct {
+    Titulo        string
+    Autor         string
+    Clasificacion string
+}
+
+func analizarObra(
+    obra *Obra,
+    resultados chan&lt;- Resultado,
+    wg *sync.WaitGroup,
+) {
+    defer wg.Done()
+
+    fmt.Println("Analizando:", obra.Titulo)
+    duracion := time.Duration(obra.Capitulos%3+1) * 300 * time.Millisecond
+    time.Sleep(duracion)
+
+    clasificacion := "Corta"
+    if obra.Capitulos &gt;= 100 {
+        clasificacion = "Extensa"
+    } else if obra.Capitulos &gt;= 50 {
+        clasificacion = "Mediana"
+    }
+
+    resultados &lt;- Resultado{
+        Titulo:        obra.Titulo,
+        Autor:         obra.Autor.Nombre,
+        Clasificacion: clasificacion,
+    }
 }
 
 func main() {
-    fmt.Println("Inicio del programa principal")
-    
-    // Creamos un canal de tipo string
-    mensajes := make(chan string)
+    naoko := &Mangaka{Nombre: "Naoko Takeuchi"}
+    hiromu := &Mangaka{Nombre: "Hiromu Arakawa"}
 
-    // Lanzamos 3 goroutines (se ejecutan al mismo tiempo de manera no bloqueante)
-    go procesarDatos(1, mensajes)
-    go procesarDatos(2, mensajes)
-    go procesarDatos(3, mensajes)
-
-    // Esperamos y recibimos los 3 mensajes que lleguen por el canal
-    for i := 0; i < 3; i++ {
-        msg := <-mensajes
-        fmt.Println(msg)
+    obras := []*Obra{
+        {Titulo: "Sailor Moon", Capitulos: 60, Autor: naoko},
+        {Titulo: "Fullmetal Alchemist", Capitulos: 116, Autor: hiromu},
+        {Titulo: "Silver Spoon", Capitulos: 131, Autor: hiromu},
     }
 
-    fmt.Println("Fin del programa principal")
+    resultados := make(chan Resultado)
+    var wg sync.WaitGroup
+
+    for _, obra := range obras {
+        wg.Add(1)
+        go analizarObra(obra, resultados, &amp;wg)
+    }
+
+    // Esta goroutine cierra el channel cuando todas terminan.
+    go func() {
+        wg.Wait()
+        close(resultados)
+    }()
+
+    // range termina automáticamente al cerrarse el channel.
+    for resultado := range resultados {
+        fmt.Printf("%s — %s — %s\n",
+            resultado.Titulo,
+            resultado.Autor,
+            resultado.Clasificacion,
+        )
+    }
+
+    fmt.Println("Todos los análisis terminaron")
 }</code></pre>
                 </div>
-                
-                <div class="card mt-2 info-card">
-                    <h3>💡 La Magia de la Concurrencia</h3>
-                    <p>Al anteponer la palabra clave <code>go</code>, la función <code>procesarDatos</code> se desprende y trabaja en el fondo. El programa principal avanzaría y terminaría inmediatamente, pero al forzarlo a leer del <code>canal</code> 3 veces, logramos que espere a que todas las tareas reporten su finalización de forma segura y sin corromper la memoria.</p>
+
+                <div class="execution-steps">
+                    <div><span>1</span><p><code>main</code> crea el channel y el <code>WaitGroup</code>.</p></div>
+                    <div><span>2</span><p>Se inicia una goroutine por cada obra.</p></div>
+                    <div><span>3</span><p>Cada goroutine envía su <code>Resultado</code>.</p></div>
+                    <div><span>4</span><p><code>main</code> recibe resultados con <code>range</code>.</p></div>
+                    <div><span>5</span><p>Cuando todas terminan, se cierra el channel.</p></div>
+                </div>
+
+                <div class="grid-2 mt-2">
+                    <div class="card compact-card">
+                        <h3>Sin búfer</h3>
+                        <code>make(chan Resultado)</code>
+                        <p>Emisor y receptor deben encontrarse. Es útil para comunicación sincronizada.</p>
+                    </div>
+                    <div class="card compact-card">
+                        <h3>Con búfer</h3>
+                        <code>make(chan Resultado, 3)</code>
+                        <p>Puede guardar temporalmente hasta tres resultados antes de bloquear nuevos envíos.</p>
+                    </div>
+                </div>
+
+                <div class="card warning-card">
+                    <h3>⚠️ Tres ideas que evitan errores</h3>
+                    <ul>
+                        <li>El orden de llegada de los resultados <strong>no está garantizado</strong>.</li>
+                        <li>Normalmente cierra el channel quien produce o coordina todos los envíos.</li>
+                        <li>Enviar sin receptor en un channel sin búfer puede causar un <strong>deadlock</strong>.</li>
+                    </ul>
+                </div>
+
+                <div class="card interpreter-bridge">
+                    <div>
+                        <h3>Puente hacia el intérprete</h3>
+                        <p>El mismo patrón permite imaginar un lexer productor que envía tokens y un consumidor que los procesa. No todos los intérpretes necesitan esta concurrencia, pero el ejemplo ayuda a comprender una tubería de datos.</p>
+                    </div>
+                    <div class="mini-pipeline" aria-label="Tubería de lexer mediante channels">
+                        <code>Código</code><span>→</span><code>Lexer</code><span>→</span><code>chan Token</code><span>→</span><code>Consumidor</code>
+                    </div>
                 </div>
             </section>
 
@@ -736,7 +944,7 @@ func (l *ListaDoble) Agregar(valor int) {
 func (l *ListaDoble) Imprimir() {
     actual := l.Cabeza
     for actual != nil {
-        fmt.Printf("%d <-> ", actual.Valor)
+        fmt.Printf("%d &lt;-&gt; ", actual.Valor)
         actual = actual.Siguiente
     }
     fmt.Println("nil")
@@ -748,7 +956,7 @@ func main() {
     lista.Agregar(20)
     lista.Agregar(30)
     
-    lista.Imprimir() // 10 <-> 20 <-> 30 <-> nil
+    lista.Imprimir() // 10 &lt;-&gt; 20 &lt;-&gt; 30 &lt;-&gt; nil
 }</code></pre>
                     </div>
                 </div>
@@ -921,14 +1129,14 @@ import (
 
 func pinger(c chan string) {
     for {
-        c <- "Ping"
+        c &lt;- "Ping"
         time.Sleep(time.Millisecond * 500)
     }
 }
 
 func ponger(c chan string) {
     for {
-        msg := <-c
+        msg := &lt;-c
         fmt.Println(msg)
         // Simulando procesamiento
         time.Sleep(time.Millisecond * 500)

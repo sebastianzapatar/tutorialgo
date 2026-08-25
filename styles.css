@@ -45,6 +45,19 @@ body {
     flex-direction: column;
     padding: 2rem 0;
     z-index: 10;
+    overflow: hidden;
+}
+
+.sidebar nav {
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 1rem;
+}
+
+.sidebar nav::-webkit-scrollbar { width: 6px; }
+.sidebar nav::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 999px;
 }
 
 .logo {
@@ -161,6 +174,13 @@ nav a.active {
     border-bottom: 1px solid var(--border-color);
     padding-bottom: 0.75rem;
     font-weight: 700;
+}
+
+.section-lead {
+    max-width: 900px;
+    margin: -0.5rem 0 2rem;
+    color: var(--text-muted);
+    font-size: 1.15rem;
 }
 
 /* Cards & Layout */
@@ -286,6 +306,216 @@ nav a.active {
     border-left: 4px solid var(--primary);
 }
 
+.compact-card { padding: 1.6rem; }
+.compact-card h3 { margin-bottom: 0.75rem; }
+.compact-card p {
+    margin: 0.9rem 0 0;
+    color: var(--text-muted);
+}
+
+/* Relación Mangaka → Obra */
+.relationship-diagram {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(230px, 0.8fr) minmax(220px, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    margin: 2rem 0;
+    padding: 2rem;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 16px;
+    background: radial-gradient(circle at center, rgba(56, 189, 248, 0.09), transparent 65%);
+}
+
+.entity-box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.3rem;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.entity-box strong,
+.entity-box small { display: block; }
+.entity-box strong {
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+.entity-box small {
+    margin-top: 0.25rem;
+    color: var(--text-muted);
+}
+.entity-icon { font-size: 2rem; }
+
+.relationship-arrow {
+    display: grid;
+    grid-template-columns: auto 1fr auto 1fr auto;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.arrow-line {
+    height: 2px;
+    background: linear-gradient(90deg, var(--border-color), var(--primary));
+}
+
+.teaching-points code {
+    display: inline-block;
+    color: var(--primary);
+}
+
+/* Concurrencia, goroutines y channels */
+.concept-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin: 2rem 0;
+}
+
+.concept-item {
+    padding: 1.4rem;
+    background: rgba(30, 41, 59, 0.62);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.concept-item > span {
+    display: block;
+    margin-bottom: 0.65rem;
+    font-size: 1.7rem;
+}
+.concept-item h3 {
+    margin-bottom: 0.45rem;
+    color: var(--primary);
+    font-size: 1.05rem;
+}
+.concept-item p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.concurrency-comparison { padding: 1.8rem 2rem; }
+.comparison-row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--border-color);
+}
+.comparison-row strong { color: var(--primary); }
+.comparison-row span { color: var(--text-muted); }
+
+.channel-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 2.5rem 0;
+}
+
+.flow-node {
+    min-height: 105px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--surface-color);
+    text-align: center;
+}
+.flow-node.accent {
+    border-color: var(--primary);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.12);
+}
+.flow-node small {
+    margin-bottom: 0.35rem;
+    color: var(--primary);
+    font-family: 'JetBrains Mono', monospace;
+}
+.flow-node strong { font-size: 0.92rem; }
+.flow-connector {
+    color: var(--primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+}
+
+.syntax-line {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--border-color);
+}
+.syntax-line span {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+.syntax-line code {
+    color: var(--primary);
+    font-size: 0.85rem;
+}
+
+.execution-steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    margin: 2rem 0;
+}
+.execution-steps > div {
+    padding: 1.25rem 1rem;
+    border-top: 2px solid var(--primary);
+    background: rgba(30, 41, 59, 0.5);
+}
+.execution-steps span {
+    display: inline-grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    margin-bottom: 0.75rem;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--bg-color);
+    font-weight: 800;
+}
+.execution-steps p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.warning-card {
+    border-left: 4px solid #f59e0b;
+    background: rgba(245, 158, 11, 0.05);
+}
+
+.interpreter-bridge {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: 2rem;
+}
+.mini-pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1.25rem;
+    background: var(--code-bg);
+    border-radius: 10px;
+}
+.mini-pipeline code {
+    color: var(--primary);
+    font-size: 0.82rem;
+}
+.mini-pipeline span { color: var(--text-muted); }
+
 /* Code Blocks Styles */
 .code-block {
     margin: 2.5rem 0;
@@ -360,6 +590,13 @@ code {
     .content {
         padding: 3rem;
     }
+    .concept-grid { grid-template-columns: repeat(2, 1fr); }
+    .channel-flow { grid-template-columns: 1fr; }
+    .flow-connector {
+        transform: rotate(90deg);
+        text-align: center;
+    }
+    .execution-steps { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 768px) {
@@ -380,6 +617,19 @@ code {
     }
     .grid-2 {
         grid-template-columns: 1fr;
+    }
+    .relationship-diagram,
+    .interpreter-bridge { grid-template-columns: 1fr; }
+    .relationship-arrow {
+        transform: rotate(90deg);
+        max-width: 230px;
+        margin: 0 auto;
+    }
+    .concept-grid,
+    .execution-steps { grid-template-columns: 1fr; }
+    .comparison-row {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
     }
     .hero h1 {
         font-size: 3rem;
