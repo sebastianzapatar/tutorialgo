@@ -18,6 +18,12 @@
     box-sizing: border-box;
 }
 
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+}
+
 body {
     font-family: 'Inter', sans-serif;
     background-color: var(--bg-color);
@@ -28,8 +34,15 @@ body {
 }
 
 .app-container {
-    display: flex;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: 100vh;
+}
+
+img {
+    max-width: 100%;
 }
 
 /* Sidebar Styling */
@@ -119,16 +132,35 @@ nav a.active {
 
 /* Main Content Area */
 .content {
-    flex: 1;
+    width: calc(100% - 280px);
+    min-width: 0;
     margin-left: 280px;
     padding: 4rem 6rem;
     max-width: 1300px;
 }
 
 .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    min-width: 0;
     margin-bottom: 5rem;
     position: relative;
     animation: slideDown 0.8s ease-out;
+}
+
+.hero-content {
+    min-width: 0;
+}
+
+.hero-gopher {
+    width: 200px;
+    max-width: 32%;
+    height: auto;
+    flex: 0 0 auto;
+    filter: drop-shadow(0 10px 20px rgba(56, 189, 248, 0.3));
+    animation: float 3s ease-in-out infinite;
 }
 
 .hero::before {
@@ -185,6 +217,8 @@ nav a.active {
 
 /* Cards & Layout */
 .card {
+    min-width: 0;
+    max-width: 100%;
     background: var(--surface-color);
     border: 1px solid var(--border-color);
     border-radius: 16px;
@@ -226,8 +260,9 @@ nav a.active {
 
 .grid-2 {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem;
+    min-width: 0;
 }
 
 .glass {
@@ -447,7 +482,7 @@ nav a.active {
 
 .syntax-line {
     display: grid;
-    grid-template-columns: 70px 1fr;
+    grid-template-columns: 70px minmax(0, 1fr);
     align-items: center;
     gap: 0.75rem;
     padding: 0.65rem 0;
@@ -458,8 +493,10 @@ nav a.active {
     font-size: 0.9rem;
 }
 .syntax-line code {
+    min-width: 0;
     color: var(--primary);
     font-size: 0.85rem;
+    overflow-wrap: anywhere;
 }
 
 .execution-steps {
@@ -518,6 +555,9 @@ nav a.active {
 
 /* Code Blocks Styles */
 .code-block {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     margin: 2.5rem 0;
     border-radius: 12px;
     overflow: hidden;
@@ -559,9 +599,13 @@ nav a.active {
 }
 
 pre {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     margin: 0;
     padding: 1.5rem;
     overflow-x: auto;
+    overscroll-behavior-inline: contain;
 }
 
 code {
@@ -586,61 +630,168 @@ code {
 }
 
 /* Responsive Design */
+@media (max-width: 1280px) {
+    .relationship-diagram,
+    .interpreter-bridge {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .relationship-arrow {
+        width: min(100%, 300px);
+        margin: 0 auto;
+    }
+}
+
 @media (max-width: 1024px) {
     .content {
         padding: 3rem;
     }
-    .concept-grid { grid-template-columns: repeat(2, 1fr); }
-    .channel-flow { grid-template-columns: 1fr; }
+
+    .concept-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .channel-flow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .flow-connector {
-        transform: rotate(90deg);
         text-align: center;
     }
-    .execution-steps { grid-template-columns: repeat(2, 1fr); }
+
+    .execution-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero h1 {
+        font-size: 3.25rem;
+    }
+
+    .hero-gopher {
+        width: 160px;
+    }
 }
 
 @media (max-width: 768px) {
-    .app-container {
-        flex-direction: column;
-    }
     .sidebar {
         width: 100%;
+        max-width: 100%;
         height: auto;
         position: static;
         padding: 1.5rem;
         border-right: none;
         border-bottom: 1px solid var(--border-color);
     }
+
+    .sidebar nav {
+        overflow: visible;
+    }
+
     .content {
+        width: 100%;
+        max-width: 100%;
         margin-left: 0;
-        padding: 2rem;
+        padding: 2rem 1.5rem;
     }
-    .grid-2 {
-        grid-template-columns: 1fr;
+
+    .grid-2,
+    .concept-grid,
+    .execution-steps {
+        grid-template-columns: minmax(0, 1fr);
     }
-    .relationship-diagram,
-    .interpreter-bridge { grid-template-columns: 1fr; }
+
     .relationship-arrow {
-        transform: rotate(90deg);
-        max-width: 230px;
+        width: min(100%, 260px);
         margin: 0 auto;
     }
-    .concept-grid,
-    .execution-steps { grid-template-columns: 1fr; }
+
     .comparison-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.25rem;
     }
-    .hero h1 {
-        font-size: 3rem;
-    }
+
     .hero {
         flex-direction: column;
         text-align: center;
     }
+
+    .hero h1 {
+        font-size: clamp(2.25rem, 9vw, 3rem);
+    }
+
     .hero-gopher {
+        width: 150px;
+        max-width: 60%;
         margin-top: 2rem;
-        width: 150px !important;
+    }
+
+    .section h2 {
+        font-size: 1.8rem;
+    }
+
+    .card {
+        padding: 1.5rem;
+    }
+
+    .relationship-diagram {
+        padding: 1.25rem;
+    }
+
+    .syntax-line {
+        grid-template-columns: 62px minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .sidebar {
+        padding: 1.25rem 0;
+    }
+
+    .logo,
+    .sidebar-footer {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+
+    nav a {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+
+    .content {
+        padding: 1.5rem 1rem;
+    }
+
+    .hero {
+        margin-bottom: 3.5rem;
+    }
+
+    .section {
+        margin-bottom: 4rem;
+    }
+
+    .section h2 {
+        font-size: 1.6rem;
+    }
+
+    .card {
+        padding: 1.25rem;
+    }
+
+    .code-block {
+        margin: 1.5rem 0;
+    }
+
+    pre {
+        padding: 1rem;
+    }
+
+    code {
+        font-size: 0.82rem;
+    }
+
+    .entity-box {
+        padding: 1rem;
     }
 }
 
