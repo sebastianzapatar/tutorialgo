@@ -6,7 +6,7 @@
     <title>Go (Golang) Masterclass | Tutorial de 4 Horas</title>
     <link rel="icon" href="https://www.eia.edu.co/wp-content/uploads/2024/05/Favicon-new-100x100.webp" sizes="32x32">
     <meta name="description" content="Aprende Go desde cero: qué es, concurrencia, structs, canales, punteros y más.">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
     <!-- Highlight.js for Code Syntax -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
     <link rel="stylesheet" href="styles.css">
@@ -117,7 +117,7 @@
                     <div class="card">
                         <h3><span style="font-size: 1.5rem;">🪟</span> Windows</h3>
                         <ol style="margin-left: 1.5rem; margin-top: 1rem;">
-                            <li style="margin-bottom: 0.5rem;">Descarga el instalador MSI desde <a href="https://go.dev/dl/" target="_blank" style="color:var(--primary); text-decoration: none;">go.dev/dl/</a></li>
+                            <li style="margin-bottom: 0.5rem;">Descarga el instalador MSI desde <a href="https://go.dev/dl/" target="_blank" rel="noopener noreferrer" style="color:var(--primary); text-decoration: none;">go.dev/dl/</a></li>
                             <li style="margin-bottom: 0.5rem;">Ejecuta el instalador y sigue los pasos (añadirá Go a tu PATH).</li>
                             <li style="margin-bottom: 0.5rem;">Abre una nueva terminal (CMD o PowerShell).</li>
                         </ol>
@@ -125,8 +125,9 @@
                     <div class="card">
                         <h3><span style="font-size: 1.5rem;">🍎</span> macOS</h3>
                         <ol style="margin-left: 1.5rem; margin-top: 1rem;">
-                            <li style="margin-bottom: 0.5rem;">Usando Homebrew, abre la terminal y ejecuta:</li>
-                            <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-bash">brew install go</code></pre></div>
+                            <li style="margin-bottom: 0.5rem;">Usando Homebrew, abre la terminal y ejecuta:
+                                <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-bash">brew install go</code></pre></div>
+                            </li>
                             <li style="margin-bottom: 0.5rem;">O descarga el paquete PKG oficial desde la web.</li>
                         </ol>
                     </div>
@@ -178,7 +179,7 @@
                 <div class="card mt-2">
                     <h3>Creando e Importando tus Propios Paquetes</h3>
                     <p>Para mantener un código limpio y escalable, no todo puede ir en <code>main.go</code>. Go permite dividir tu código en diferentes carpetas, donde cada carpeta representa un <strong>paquete</strong> diferente.</p>
-                    <p style="margin-top: 0.5rem;"><strong>Importaciones Locales vs Remotas:</strong> Aunque es común ver módulos nombrados como <code>github.com/usuario/proyecto</code>, no es obligatorio que estén en internet. Si estás haciendo un proyecto local, puedes nombrarlo como quieras al inicializarlo (ej. <code>go mod init miproyecto</code>) y luego importar tus carpetas usando ese prefijo local (ej. <code>"miproyecto/hospital"</code>).</p>
+                    <p style="margin-top: 0.5rem;"><strong>Importaciones Locales vs Remotas:</strong> Aunque es común ver módulos nombrados como <code>github.com/usuario/proyecto</code>, no es obligatorio que estén en internet. Este repositorio usa <code>go mod init gotutorial</code>, por lo que sus paquetes se importan con ese prefijo (por ejemplo, <code>"gotutorial/hospital"</code>).</p>
                     <p style="margin-top: 0.5rem; margin-bottom: 1rem;"><strong>Regla de Oro de Visibilidad:</strong> Lo que empieza con <strong>Mayúscula es Público</strong> (exportable), y lo que empieza con <strong>minúscula es Privado</strong>. Esto aplica a variables, funciones y structs.</p>
                     
                     <div class="grid-2">
@@ -215,8 +216,8 @@ func NuevoMedico(n, e, t string) Medico {
 import (
     "fmt"
     // Importamos usando el nombre de nuestro módulo local
-    // (el nombre que le dimos al hacer go mod init miproyecto)
-    "miproyecto/hospital"
+    // (el nombre definido en el archivo go.mod)
+    "gotutorial/hospital"
 )
 
 func main() {
@@ -246,8 +247,8 @@ func main() {
                         <li><strong>Enteros:</strong> <code>int</code>, <code>int8</code>, <code>int16</code>, <code>int32</code>, <code>int64</code>. (Por defecto <code>int</code> toma 32 o 64 bits dependiendo del procesador). También existen sin signo (<code>uint</code>).</li>
                         <li><strong>Flotantes:</strong> <code>float32</code> y <code>float64</code> (No existe un "float" genérico, siempre debes especificar su precisión).</li>
                         <li><strong>Booleanos:</strong> <code>bool</code> (true o false). Su valor por defecto (Zero Value) es siempre <code>false</code>. En Go los booleanos son estrictos, no puedes tratarlos como números (0 o 1) como ocurre en C/C++. Sus operadores lógicos son <code>&&</code> (AND), <code>||</code> (OR) y <code>!</code> (NOT).</li>
-                        <li><strong>Cadenas:</strong> <code>string</code> (Una secuencia inmutable de bytes, codificada en UTF-8).</li>
-                        <li><strong>Byte y Rune:</strong> <code>byte</code> (alias de uint8) y <code>rune</code> (alias de int32, representa un solo caracter Unicode).</li>
+                        <li><strong>Cadenas:</strong> <code>string</code> (Una secuencia inmutable de bytes que puede contener texto UTF-8, aunque Go también permite bytes que no forman UTF-8 válido).</li>
+                        <li><strong>Byte y Rune:</strong> <code>byte</code> (alias de <code>uint8</code>) y <code>rune</code> (alias de <code>int32</code>, representa un punto de código Unicode).</li>
                     </ul>
                 </div>
 
@@ -272,7 +273,7 @@ nombres := [2]string{"Alice", "Bob"}</code></pre></div>
                             <li><strong>Longitud (len):</strong> Cuántos elementos puedes ver.</li>
                             <li><strong>Capacidad (cap):</strong> Cuánto espacio máximo hay en ese array oculto antes de llenarse.</li>
                         </ul>
-                        <p style="font-size: 0.95rem;"><em>¿Qué pasa si la capacidad se llena?</em> La función <code>append()</code> mágicamente crea un nuevo array oculto del doble de tamaño, copia todo, y te devuelve el nuevo Slice.</p>
+                        <p style="font-size: 0.95rem;"><em>¿Qué pasa si la capacidad se llena?</em> La función <code>append()</code> puede reservar un nuevo array subyacente con mayor capacidad, copiar los elementos y devolver un nuevo slice. El factor exacto de crecimiento es un detalle de implementación y no debe asumirse.</p>
                         <div class="code-block" style="margin: 0.5rem 0;"><pre style="padding: 1rem;"><code class="language-go">// Forma 1: Declaración literal
 frutas := []string{"Manzana"}
 
@@ -688,7 +689,7 @@ func main() {
                     <div class="card glass compact-card">
                         <h3>Receiver por valor</h3>
                         <code>func (m Mangaka) TotalCapitulos()</code>
-                        <p>Trabaja con una copia. Es apropiado cuando el método solamente consulta datos.</p>
+                        <p>Trabaja con una copia. Puede ser apropiado para structs pequeños que no necesitan modificar su estado; también conviene mantener consistencia con los demás métodos del tipo.</p>
                     </div>
                     <div class="card glass compact-card">
                         <h3>Receiver por puntero</h3>

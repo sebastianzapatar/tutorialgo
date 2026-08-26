@@ -23,16 +23,25 @@ El curso está condensado en una **página web interactiva e institucional** que
 ## 🖥️ Cómo usar este repositorio
 
 ### 1. Ver la Presentación (El Tutorial)
-Todo el material teórico y práctico está en un solo lugar. Simplemente haz doble clic o arrastra el archivo `index.html` a tu navegador web favorito (Chrome, Firefox, Safari, Edge). ¡No necesitas conexión a internet para ver el contenido local!
+Todo el material teórico y práctico está en un solo lugar. Simplemente haz doble clic o arrastra el archivo `index.html` a tu navegador web favorito (Chrome, Firefox, Safari, Edge).
+
+El contenido local funciona sin instalación. Para ver las fuentes, las imágenes y el resaltado de sintaxis se necesita conexión a internet, ya que esos recursos se cargan desde servicios externos.
 
 ### 2. Ejecutar el código de prueba
 En la raíz del proyecto encontrarás el archivo `main.go`. Para ejecutarlo, abre tu terminal en esta carpeta y corre el siguiente comando:
 
 ```bash
-go run main.go
+go run .
 ```
 
 Este comando descargará cualquier dependencia si existiese y ejecutará tu código al instante.
+
+Los ejemplos de concurrencia también se pueden ejecutar por separado:
+
+```bash
+go run ./channels/basico
+go run ./channels/editorial
+```
 
 ### 3. Gestionar Paquetes Propios
 Este tutorial incluye ejemplos de creación de paquetes internos (módulos). En la carpeta `hospital/` encontrarás el archivo `medico.go`. 

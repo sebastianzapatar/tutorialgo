@@ -1,4 +1,4 @@
-package chanels
+package main
 
 import "fmt"
 
@@ -10,7 +10,7 @@ func publicar(titulo string, salida chan<- string) {
 	salida <- mensaje
 }
 
-func main2() {
+func main() {
 	// Channel sin búfer: emisor y receptor deben sincronizarse.
 	mensajes := make(chan string)
 

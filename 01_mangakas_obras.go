@@ -52,5 +52,3 @@ func (o Obra) Resumen() string {
 		o.Capitulos,
 	)
 }
-
-

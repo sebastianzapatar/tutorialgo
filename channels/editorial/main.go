@@ -1,4 +1,4 @@
-package chanels
+package main
 
 import (
 	"fmt"
@@ -25,7 +25,7 @@ type Resultado struct {
 	Clasificacion string
 }
 
-// analizarObra se ejecutará concurrentemente.
+// analizarObra se ejecuta concurrentemente.
 // resultados es un channel que solamente permite enviar valores.
 func analizarObra(
 	obra *Obra,
@@ -42,7 +42,6 @@ func analizarObra(
 	time.Sleep(duracion)
 
 	clasificacion := "Corta"
-
 	if obra.Capitulos >= 100 {
 		clasificacion = "Extensa"
 	} else if obra.Capitulos >= 50 {
@@ -82,7 +81,7 @@ func main() {
 	// Channel sin búfer por el que viajarán los resultados.
 	resultados := make(chan Resultado)
 
-	// WaitGroup llevará la cuenta de las goroutines pendientes.
+	// WaitGroup lleva la cuenta de las goroutines pendientes.
 	var wg sync.WaitGroup
 
 	for _, obra := range obras {
@@ -96,7 +95,7 @@ func main() {
 		close(resultados)
 	}()
 
-	// range recibe valores hasta que resultados sea cerrado.
+	// range recibe valores hasta que resultados se cierra.
 	for resultado := range resultados {
 		fmt.Printf(
 			"%s — %s — %s\n",
