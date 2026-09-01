@@ -43,6 +43,17 @@ go run ./channels/basico
 go run ./channels/editorial
 ```
 
+También hay una ruta de seis ejemplos de channels, ordenados desde el envío más
+básico hasta un pipeline con cancelación. Consulta la guía en
+[`channels/README.md`](channels/README.md).
+
+El ejemplo sencillo de programación orientada a objetos con chefs y platos se
+puede ejecutar sin goroutines ni channels:
+
+```bash
+go run ./poo/chefs
+```
+
 ### 3. Gestionar Paquetes Propios
 Este tutorial incluye ejemplos de creación de paquetes internos (módulos). En la carpeta `hospital/` encontrarás el archivo `medico.go`. 
 Para importarlo en tu `main.go`, el módulo ha sido inicializado bajo el nombre `gotutorial`.
