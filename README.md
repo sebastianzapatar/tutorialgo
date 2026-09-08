@@ -16,9 +16,10 @@ El curso está condensado en una **página web interactiva e institucional** que
 8. **Funciones y Punteros**
 9. **Programación Funcional en Go** (Closures, Higher-Order Functions)
 10. **Structs y Métodos**
-11. **Concurrencia: Goroutines y Channels**
-12. **Algoritmos Avanzados y Estructuras de Datos** (Listas Doblemente Ligadas, Dijkstra)
-13. **Ejercicios Prácticos**
+11. **Concurrencia I: Goroutines y WaitGroups** (`go`, `sync.WaitGroup`, `sync.Mutex`, condiciones de carrera)
+12. **Concurrencia II: Channels** (búfer, `close`, `select`, worker pools, cancelación)
+13. **Algoritmos Avanzados y Estructuras de Datos** (Listas Doblemente Ligadas, Dijkstra)
+14. **Ejercicios Prácticos**
 
 ## 🖥️ Cómo usar este repositorio
 
@@ -43,9 +44,42 @@ go run ./channels/basico
 go run ./channels/editorial
 ```
 
-También hay una ruta de seis ejemplos de channels, ordenados desde el envío más
-básico hasta un pipeline con cancelación. Consulta la guía en
+#### Ruta de concurrencia
+
+La concurrencia está dividida en dos rutas progresivas que se recorren **en
+este orden**:
+
+**1. Goroutines y WaitGroups** — cómo lanzar trabajo concurrente y esperarlo.
+Guía completa en [`goroutines/README.md`](goroutines/README.md).
+
+```bash
+go run ./goroutines/01_primera_goroutine      # go y la goroutine principal
+go run ./goroutines/02_varias_goroutines      # ciclos y orden no determinista
+go run ./goroutines/03_waitgroup              # Add, Done y Wait
+go run ./goroutines/04_waitgroup_anonimas     # goroutines anónimas y closures
+go run ./goroutines/05_condicion_de_carrera   # carrera, sync.Mutex y atomic
+go run ./goroutines/06_de_waitgroup_a_channel # el puente hacia los channels
+```
+
+El ejemplo 5 está diseñado para fallar. Ejecútalo con el detector de carreras
+para ver el reporte con archivo y línea exactos:
+
+```bash
+go run -race ./goroutines/05_condicion_de_carrera
+```
+
+**2. Channels** — cómo comunicar las goroutines entre sí, desde el envío más
+básico hasta un pipeline con cancelación. Guía completa en
 [`channels/README.md`](channels/README.md).
+
+```bash
+go run ./channels/01_basico
+go run ./channels/02_buffer
+go run ./channels/03_cierre_y_range
+go run ./channels/04_select_y_timeout
+go run ./channels/05_worker_pool
+go run ./channels/06_pipeline_cancelacion
+```
 
 El ejemplo sencillo de programación orientada a objetos con chefs y platos se
 puede ejecutar sin goroutines ni channels:

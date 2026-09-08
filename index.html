@@ -31,9 +31,10 @@
                     <li><a href="#functions">8. Funciones y Punteros</a></li>
                     <li><a href="#functional">9. Programación Funcional</a></li>
                     <li><a href="#structs">10. Structs y Métodos</a></li>
-                    <li><a href="#concurrency">11. Concurrencia y Channels</a></li>
-                    <li><a href="#advanced">12. Algoritmos Avanzados</a></li>
-                    <li><a href="#exercises" class="text-primary font-bold" style="color: var(--primary); font-weight: bold; margin-top: 1rem;">🎯 13. Ejercicios Prácticos</a></li>
+                    <li><a href="#goroutines">11. Goroutines y WaitGroups</a></li>
+                    <li><a href="#concurrency">12. Channels</a></li>
+                    <li><a href="#advanced">13. Algoritmos Avanzados</a></li>
+                    <li><a href="#exercises" class="text-primary font-bold" style="color: var(--primary); font-weight: bold; margin-top: 1rem;">🎯 14. Ejercicios Prácticos</a></li>
                 </ul>
             </nav>
             <div class="sidebar-footer">
@@ -699,21 +700,516 @@ func main() {
                 </div>
             </section>
 
-            <section id="concurrency" class="section">
-                <h2>11. Concurrencia: Goroutines y Channels</h2>
-                <p class="section-lead">La concurrencia permite organizar varias tareas que progresan durante el mismo periodo. Go las ejecuta mediante <strong>goroutines</strong> y permite que se comuniquen y sincronicen mediante <strong>channels</strong>.</p>
+            <section id="goroutines" class="section">
+                <h2>11. Concurrencia I: Goroutines y WaitGroups</h2>
+                <p class="section-lead">Antes de comunicar tareas hay que saber <strong>lanzarlas</strong> y <strong>esperarlas</strong>. Una goroutine es una función que Go ejecuta de forma independiente; un <code>sync.WaitGroup</code> es el contador que permite saber cuándo todas terminaron.</p>
 
                 <div class="concept-grid">
                     <article class="concept-item"><span>🧩</span><h3>Concurrencia</h3><p>Varias tareas avanzan durante el mismo periodo.</p></article>
                     <article class="concept-item"><span>⚡</span><h3>Paralelismo</h3><p>Varias tareas se ejecutan al mismo tiempo en distintos núcleos.</p></article>
-                    <article class="concept-item"><span>🐹</span><h3>Goroutine</h3><p>Función ligera administrada por el runtime de Go.</p></article>
-                    <article class="concept-item"><span>📨</span><h3>Channel</h3><p>Conducto tipado para transferir datos y sincronizar tareas.</p></article>
+                    <article class="concept-item"><span>🐹</span><h3>Goroutine</h3><p>Función ligera administrada por el runtime de Go, no por el sistema operativo.</p></article>
+                    <article class="concept-item"><span>🧮</span><h3>WaitGroup</h3><p>Contador que bloquea hasta que todas las goroutines registradas terminan.</p></article>
                 </div>
 
                 <div class="card concurrency-comparison">
                     <h3>Concurrencia no significa necesariamente paralelismo</h3>
-                    <div class="comparison-row"><strong>Concurrencia</strong><span>Una persona alterna entre revisar, traducir y diagramar tres obras.</span></div>
-                    <div class="comparison-row"><strong>Paralelismo</strong><span>Tres personas trabajan simultáneamente, cada una en una obra diferente.</span></div>
+                    <div class="comparison-row"><strong>Concurrencia</strong><span>Una persona alterna entre revisar, traducir y diagramar tres obras. Es una forma de <em>organizar</em> el trabajo.</span></div>
+                    <div class="comparison-row"><strong>Paralelismo</strong><span>Tres personas trabajan simultáneamente, cada una en una obra diferente. Es una forma de <em>ejecutar</em> el trabajo.</span></div>
+                    <div class="comparison-row"><strong>En Go</strong><span>Tú escribes concurrencia con <code>go</code>; el runtime decide cuánto paralelismo aplicar según los núcleos disponibles.</span></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card glass compact-card">
+                        <h3>Sintaxis mínima</h3>
+                        <div class="syntax-line"><span>Lanzar</span><code>go tarea()</code></div>
+                        <div class="syntax-line"><span>Anónima</span><code>go func() { ... }()</code></div>
+                        <div class="syntax-line"><span>Registrar</span><code>wg.Add(1)</code></div>
+                        <div class="syntax-line"><span>Avisar</span><code>defer wg.Done()</code></div>
+                        <div class="syntax-line"><span>Esperar</span><code>wg.Wait()</code></div>
+                    </div>
+                    <div class="card glass compact-card">
+                        <h3>¿Por qué son tan baratas?</h3>
+                        <p>Una goroutine arranca con una pila de apenas unos <strong>kilobytes</strong> que crece si hace falta, y el planificador de Go multiplexa miles de ellas sobre unos pocos hilos del sistema operativo. Por eso en Go es normal crear diez mil goroutines y sería impensable crear diez mil hilos.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Goroutine frente a hilo del sistema operativo</h3>
+                    <div class="table-scroll">
+                        <table class="compare-table">
+                            <thead>
+                                <tr><th>Aspecto</th><th>Goroutine</th><th>Hilo del sistema operativo</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th>Memoria inicial</th><td>~2 KB de pila, crece bajo demanda</td><td>1&nbsp;MB o más, reservado de entrada</td></tr>
+                                <tr><th>Quién la administra</th><td>El runtime de Go</td><td>El kernel</td></tr>
+                                <tr><th>Costo de crearla</th><td>Muy bajo: miles por segundo</td><td>Alto: implica una llamada al sistema</td></tr>
+                                <tr><th>Cambio de contexto</th><td>En espacio de usuario, muy rápido</td><td>Requiere entrar al kernel</td></tr>
+                                <tr><th>Cómo se comunican</th><td>Channels (y también memoria compartida)</td><td>Memoria compartida con candados</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title">11.1 La primera goroutine
+                    <small>La palabra <code>go</code> no cambia la función: cambia la forma de llamarla.</small>
+                </h3>
+
+                <p>Cualquier función se puede ejecutar como goroutine. Al anteponer <code>go</code>, la llamada <strong>retorna de inmediato</strong> y el cuerpo de la función sigue ejecutándose por su cuenta.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>goroutines/01_primera_goroutine/main.go</span>
+                        <button class="copy-btn">Copiar</button>
+                    </div>
+                    <pre><code class="language-go">package main
+
+import (
+    "fmt"
+    "time"
+)
+
+// saludar es una función completamente normal.
+// Lo que la vuelve concurrente no es cómo se declara, sino cómo se llama.
+func saludar(nombre string) {
+    time.Sleep(100 * time.Millisecond)
+    fmt.Println("Hola,", nombre)
+}
+
+func main() {
+    // 1) Llamada normal: main se detiene aquí hasta que saludar termina.
+    saludar("Ana")
+    fmt.Println("main continuó DESPUÉS de que saludar terminó")
+
+    // 2) Llamada con go: nace una goroutine nueva y main NO espera.
+    go saludar("Luis")
+    fmt.Println("main continuó SIN esperar a la goroutine")
+
+    // 3) Parche temporal solo para este ejemplo:
+    //    sin esta espera, main termina y la goroutine muere sin imprimir.
+    time.Sleep(500 * time.Millisecond)
+}</code></pre>
+                </div>
+
+                <div class="card">
+                    <h3>Qué ocurre en el tiempo</h3>
+                    <p><code>main</code> también es una goroutine: la <strong>goroutine principal</strong>. Cuando termina, el programa se cierra y todas las demás mueren en el acto, sin aviso ni error.</p>
+                    <div class="timeline" aria-label="Línea de tiempo sin coordinación">
+                        <div class="timeline-row">
+                            <span class="timeline-label">main</span>
+                            <div class="timeline-track">
+                                <span class="timeline-bar" style="--inicio:1; --largo:30;">go saludar("Luis")</span>
+                                <span class="timeline-bar" style="--inicio:31; --largo:20;">Println</span>
+                                <span class="timeline-bar lost" style="--inicio:51; --largo:20;">main termina → programa muerto</span>
+                            </div>
+                        </div>
+                        <div class="timeline-row">
+                            <span class="timeline-label">saludar("Luis")</span>
+                            <div class="timeline-track">
+                                <span class="timeline-bar wait" style="--inicio:31; --largo:38;">Sleep(100ms)</span>
+                                <span class="timeline-bar lost" style="--inicio:69; --largo:32;">nunca alcanza a imprimir</span>
+                            </div>
+                        </div>
+                        <span class="timeline-axis">tiempo →</span>
+                    </div>
+                </div>
+
+                <div class="card warning-card">
+                    <h3>⚠️ <code>time.Sleep</code> no es sincronización</h3>
+                    <p>Dormir medio segundo funciona en la demostración porque adivinamos que la tarea tarda menos. Si la goroutine tardara 600&nbsp;ms, el resultado se perdería igual y el programa <strong>no reportaría ningún error</strong>. Esperar por tiempo es una suposición; a partir del punto 11.3 la reemplazamos por una garantía.</p>
+                </div>
+
+                <h3 class="subsection-title">11.2 Muchas goroutines a la vez
+                    <small>El planificador decide el orden, y ese orden cambia en cada ejecución.</small>
+                </h3>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>goroutines/02_varias_goroutines/main.go</span>
+                        <button class="copy-btn">Copiar</button>
+                    </div>
+                    <pre><code class="language-go">package main
+
+import (
+    "fmt"
+    "runtime"
+    "time"
+)
+
+func preparar(id int, plato string) {
+    // Sleep suspende ÚNICAMENTE esta goroutine; las demás siguen avanzando.
+    duracion := time.Duration(id%3+1) * 100 * time.Millisecond
+    time.Sleep(duracion)
+    fmt.Printf("Cocinero %d terminó %s (tardó %v)\n", id, plato, duracion)
+}
+
+func main() {
+    fmt.Println("Núcleos disponibles:", runtime.NumCPU())
+    fmt.Println("Goroutines antes del ciclo:", runtime.NumGoroutine()) // 1: solo main
+
+    platos := []string{"Ajiaco", "Bandeja paisa", "Sancocho", "Trucha"}
+
+    for indice, plato := range platos {
+        // Cada iteración crea una goroutine nueva e independiente.
+        // Pasar los datos como argumentos deja la intención explícita.
+        go preparar(indice+1, plato)
+    }
+
+    fmt.Println("Goroutines después del ciclo:", runtime.NumGoroutine()) // 5
+
+    time.Sleep(1 * time.Second) // Todavía el parche; ya casi lo eliminamos.
+}</code></pre>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card compact-card">
+                        <h3>Salida real de una corrida</h3>
+                        <pre style="padding:0; background:transparent;"><code class="nohighlight">Cocinero 3 terminó Sancocho (100ms)
+Cocinero 4 terminó Trucha (200ms)
+Cocinero 1 terminó Ajiaco (200ms)
+Cocinero 2 terminó Bandeja paisa (300ms)</code></pre>
+                        <p>Ejecuta el programa varias veces: el orden de las líneas cambia. Nunca escribas código que dependa de él.</p>
+                    </div>
+                    <div class="card compact-card">
+                        <h3>La variable del ciclo</h3>
+                        <p>Desde <strong>Go 1.22</strong> las variables declaradas en un <code>for</code> son nuevas en cada iteración, así que capturarlas es seguro. En versiones anteriores todas las goroutines compartían la misma variable y solían imprimir el último valor: por eso todavía se recomienda <strong>pasar los datos como argumentos</strong>.</p>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title">11.3 <code>sync.WaitGroup</code>: esperar de verdad
+                    <small>Un contador compartido que responde una sola pregunta: ¿ya terminaron todas?</small>
+                </h3>
+
+                <p>Un <code>WaitGroup</code> tiene tres operaciones y un contador interno. <code>Add(n)</code> lo sube, <code>Done()</code> lo baja en uno y <code>Wait()</code> bloquea a quien la llama hasta que el contador llegue a cero.</p>
+
+                <div class="wg-counter" aria-label="Evolución del contador de un WaitGroup">
+                    <div class="wg-step"><span class="wg-value">0</span><code>var wg sync.WaitGroup</code><p>El valor cero ya sirve: no hace falta <code>make</code>.</p></div>
+                    <div class="wg-step"><span class="wg-value">3</span><code>wg.Add(1) × 3</code><p>Una unidad por cada goroutine, <strong>antes</strong> de lanzarla.</p></div>
+                    <div class="wg-step"><span class="wg-value">2</span><code>wg.Done()</code><p>La primera goroutine terminó su trabajo.</p></div>
+                    <div class="wg-step"><span class="wg-value">1</span><code>wg.Done()</code><p>Queda una pendiente; <code>Wait()</code> sigue bloqueado.</p></div>
+                    <div class="wg-step done"><span class="wg-value">0</span><code>wg.Wait()</code><p>Se desbloquea y <code>main</code> continúa con seguridad.</p></div>
+                </div>
+
+                <div class="code-block good">
+                    <div class="code-header">
+                        <span>goroutines/03_waitgroup/main.go</span>
+                        <button class="copy-btn">Copiar</button>
+                    </div>
+                    <pre><code class="language-go">package main
+
+import (
+    "fmt"
+    "sync"
+    "time"
+)
+
+// wg es un PUNTERO (*sync.WaitGroup). Si se recibiera por valor, cada
+// goroutine modificaría su propia copia del contador y Wait() nunca terminaría.
+func preparar(id int, plato string, wg *sync.WaitGroup) {
+    // defer aplaza Done hasta que la función termine, salga por donde salga.
+    defer wg.Done()
+
+    fmt.Printf("Cocinero %d empezó %s\n", id, plato)
+    time.Sleep(time.Duration(id) * 200 * time.Millisecond)
+    fmt.Printf("Cocinero %d terminó %s\n", id, plato)
+}
+
+func main() {
+    // El valor cero de WaitGroup ya está listo para usarse.
+    var wg sync.WaitGroup
+
+    platos := []string{"Ajiaco", "Bandeja paisa", "Sancocho"}
+
+    for indice, plato := range platos {
+        // Add SIEMPRE antes de lanzar la goroutine.
+        wg.Add(1)
+
+        // &amp;wg comparte el MISMO contador con las tres goroutines.
+        go preparar(indice+1, plato, &amp;wg)
+    }
+
+    fmt.Println("main: los pedidos ya fueron repartidos")
+
+    // Wait bloquea hasta que el contador llegue a 0.
+    // Esto reemplaza al time.Sleep: no adivina, espera lo exacto.
+    wg.Wait()
+
+    fmt.Println("main: todos los platos están listos")
+}</code></pre>
+                </div>
+
+                <div class="execution-steps">
+                    <div><span>1</span><p><code>main</code> declara el <code>WaitGroup</code> en cero.</p></div>
+                    <div><span>2</span><p><code>wg.Add(1)</code> registra la tarea antes de lanzarla.</p></div>
+                    <div><span>3</span><p><code>go preparar(...)</code> inicia el trabajo concurrente.</p></div>
+                    <div><span>4</span><p>Cada goroutine ejecuta su <code>defer wg.Done()</code>.</p></div>
+                    <div><span>5</span><p><code>wg.Wait()</code> se desbloquea al llegar a cero.</p></div>
+                </div>
+
+                <div class="card">
+                    <h3>Qué cambió en la línea de tiempo</h3>
+                    <div class="timeline" aria-label="Línea de tiempo con WaitGroup">
+                        <div class="timeline-row">
+                            <span class="timeline-label">main</span>
+                            <div class="timeline-track">
+                                <span class="timeline-bar" style="--inicio:1; --largo:25;">Add + go × 2</span>
+                                <span class="timeline-bar wait" style="--inicio:26; --largo:50;">wg.Wait() bloquea</span>
+                                <span class="timeline-bar work" style="--inicio:76; --largo:25;">continúa seguro</span>
+                            </div>
+                        </div>
+                        <div class="timeline-row">
+                            <span class="timeline-label">goroutine 1</span>
+                            <div class="timeline-track">
+                                <span class="timeline-bar work" style="--inicio:26; --largo:30;">trabajo → Done()</span>
+                            </div>
+                        </div>
+                        <div class="timeline-row">
+                            <span class="timeline-label">goroutine 2</span>
+                            <div class="timeline-track">
+                                <span class="timeline-bar work" style="--inicio:26; --largo:50;">trabajo → Done()</span>
+                            </div>
+                        </div>
+                        <span class="timeline-axis">tiempo →</span>
+                    </div>
+                </div>
+
+                <div class="card warning-card">
+                    <h3>⚠️ Cuatro reglas que evitan el 90 % de los errores</h3>
+                    <ul>
+                        <li><strong>Add antes de lanzar</strong>: si llamas <code>wg.Add(1)</code> dentro de la goroutine, <code>main</code> puede llegar a <code>Wait()</code> con el contador en cero y no esperar a nadie.</li>
+                        <li><strong>Un Done por cada Add</strong>, escrito con <code>defer</code> en la primera línea. Un <code>Done</code> de más provoca <em>panic: negative WaitGroup counter</em>.</li>
+                        <li><strong>Pásalo por puntero</strong> (<code>*sync.WaitGroup</code>) o cáptalo con un closure, nunca por valor.</li>
+                        <li><strong>No lo copies</strong> después de usarlo: <code>go vet</code> detecta esa copia y la reporta.</li>
+                    </ul>
+                </div>
+
+                <h3 class="subsection-title">11.4 Goroutines anónimas
+                    <small>El patrón que más vas a encontrar en código real de Go.</small>
+                </h3>
+
+                <p>Una función anónima se declara y se ejecuta en el mismo lugar. Al capturar variables del ámbito exterior (un <em>closure</em>), no hace falta pasar el <code>WaitGroup</code> como parámetro: se ve la misma variable, no una copia.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>goroutines/04_waitgroup_anonimas/main.go</span>
+                        <button class="copy-btn">Copiar</button>
+                    </div>
+                    <pre><code class="language-go">ingredientes := []string{"papa", "maiz", "pollo", "guascas"}
+
+// Una posición por cada tarea: el resultado quedará ordenado.
+resultados := make([]string, len(ingredientes))
+
+var wg sync.WaitGroup
+
+for indice, ingrediente := range ingredientes {
+    wg.Add(1)
+
+    // func(...) { ... }(...) declara y ejecuta una función anónima.
+    // Recibe i y texto como parámetros: cada goroutine tiene su copia.
+    go func(i int, texto string) {
+        // wg se captura por closure: es la misma variable, no una copia.
+        defer wg.Done()
+
+        time.Sleep(150 * time.Millisecond)
+
+        // Cada goroutine escribe SOLO en su índice: escritura concurrente
+        // segura, sin necesidad de candado.
+        resultados[i] = fmt.Sprintf("%d. %s listo", i+1, strings.ToUpper(texto))
+    }(indice, ingrediente)
+}
+
+wg.Wait() // Después de esta línea el slice está completo.
+
+for _, resultado := range resultados {
+    fmt.Println(" ", resultado) // Sale ordenado aunque terminaran desordenadas.
+}</code></pre>
+                </div>
+
+                <h3 class="subsection-title">11.5 Memoria compartida: la condición de carrera
+                    <small>El error de concurrencia más común, y el más difícil de reproducir.</small>
+                </h3>
+
+                <p>Escribir en <strong>posiciones distintas</strong> de un slice es seguro. Escribir todas en la <strong>misma variable</strong> no lo es. La instrucción <code>contador++</code> parece atómica, pero son tres pasos: leer, sumar y escribir.</p>
+
+                <div class="race-grid" aria-label="Interleaving de dos goroutines que incrementan la misma variable">
+                    <div class="head">Paso</div><div class="head">Goroutine A</div><div class="head">Goroutine B</div>
+                    <div>1</div><div>lee contador → 41</div><div>—</div>
+                    <div>2</div><div>—</div><div>lee contador → 41</div>
+                    <div>3</div><div>suma 1 y escribe 42</div><div>—</div>
+                    <div>4</div><div>—</div><div>suma 1 y escribe 42</div>
+                    <div class="bad">Total</div><div class="bad">dos incrementos ejecutados</div><div class="bad">el contador solo subió uno</div>
+                </div>
+
+                <div class="grid-2 mt-2">
+                    <div class="code-block bad" style="margin:0;">
+                        <div class="code-header">
+                            <span>❌ Sin protección</span>
+                            <button class="copy-btn">Copiar</button>
+                        </div>
+                        <pre><code class="language-go">contador := 0
+var wg sync.WaitGroup
+
+for i := 0; i &lt; 1000; i++ {
+    wg.Add(1)
+    go func() {
+        defer wg.Done()
+
+        // Tres operaciones: leer, sumar, escribir.
+        // Dos goroutines pueden leer el mismo valor
+        // y una de las sumas se pierde.
+        contador++
+    }()
+}
+
+wg.Wait()
+
+// Imprime 985, 992, 1000... cambia cada vez.
+fmt.Println(contador)</code></pre>
+                    </div>
+                    <div class="code-block good" style="margin:0;">
+                        <div class="code-header">
+                            <span>✅ Con sync.Mutex</span>
+                            <button class="copy-btn">Copiar</button>
+                        </div>
+                        <pre><code class="language-go">contador := 0
+var candado sync.Mutex
+var wg sync.WaitGroup
+
+for i := 0; i &lt; 1000; i++ {
+    wg.Add(1)
+    go func() {
+        defer wg.Done()
+
+        // Lock espera si otra goroutine tiene el candado.
+        candado.Lock()
+        defer candado.Unlock()
+
+        contador++ // Sección crítica: una a la vez.
+    }()
+}
+
+wg.Wait()
+
+// Imprime 1000, siempre.
+fmt.Println(contador)</code></pre>
+                    </div>
+                </div>
+
+                <div class="grid-2 mt-2">
+                    <div class="card compact-card">
+                        <h3>La alternativa liviana: <code>sync/atomic</code></h3>
+                        <pre style="padding:0; background:transparent;"><code class="language-go">var contador atomic.Int64
+
+contador.Add(1)   // leer+sumar+escribir
+                  // como una sola operación
+total := contador.Load()</code></pre>
+                        <p>Más rápido que un <code>Mutex</code>, pero solo sirve para operaciones simples sobre un número. Para proteger varias líneas relacionadas, usa el candado.</p>
+                    </div>
+                    <div class="card compact-card success-card">
+                        <h3>El detector de carreras</h3>
+                        <p>Go trae una herramienta que encuentra estos errores por ti. Señala el archivo y la línea exactos donde dos goroutines tocan la misma memoria sin sincronizar. Úsalo siempre en tus pruebas: una condición de carrera puede pasar desapercibida mil veces y fallar justo en la sustentación.</p>
+                        <div class="run-hint">
+                            <strong>Ejecuta</strong>
+                            <code>go run -race ./goroutines/05_condicion_de_carrera</code>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title">11.6 Lo que un WaitGroup no puede hacer
+                    <small>Y por eso existe la siguiente sección.</small>
+                </h3>
+
+                <p>Un <code>WaitGroup</code> responde <strong>cuándo</strong> terminó el trabajo, pero no transporta el resultado ni permite consumirlo a medida que se produce. Con un slice compartido, <code>main</code> no ve nada hasta que la última goroutine termina; con un channel, cada resultado llega apenas está listo.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>goroutines/06_de_waitgroup_a_channel/main.go</span>
+                        <button class="copy-btn">Copiar</button>
+                    </div>
+                    <pre><code class="language-go">// Devuelve un channel de solo lectura: quien lo recibe puede consumir,
+// pero no puede enviar valores por error.
+func conChannel(nombres []string) &lt;-chan Plato {
+    resultados := make(chan Plato)
+
+    var wg sync.WaitGroup
+
+    for _, nombre := range nombres {
+        wg.Add(1)
+        go func(nombre string) {
+            defer wg.Done()
+
+            // En lugar de escribir en un slice, la goroutine ENVÍA su
+            // resultado. El envío entrega el dato y sincroniza a la vez.
+            resultados &lt;- cocinar(nombre)
+        }(nombre)
+    }
+
+    // Patrón clásico de Go: una goroutine coordinadora espera a todos
+    // los productores y solo entonces cierra el channel.
+    go func() {
+        wg.Wait()
+        close(resultados)
+    }()
+
+    return resultados // Retorna de inmediato; el trabajo sigue en segundo plano.
+}</code></pre>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card compact-card">
+                        <h3>Con WaitGroup + slice</h3>
+                        <pre style="padding:0; background:transparent;"><code class="nohighlight">Sancocho: 400 cal (a los 320ms)
+Arepa:    250 cal (a los 320ms)
+Ajiaco:   300 cal (a los 320ms)</code></pre>
+                        <p>Todo llega junto al final, en el orden de entrada.</p>
+                    </div>
+                    <div class="card compact-card">
+                        <h3>Con WaitGroup + channel</h3>
+                        <pre style="padding:0; background:transparent;"><code class="nohighlight">Arepa:    250 cal (a los 200ms)
+Ajiaco:   300 cal (a los 240ms)
+Sancocho: 400 cal (a los 320ms)</code></pre>
+                        <p>Cada resultado llega apenas está listo, en orden de finalización.</p>
+                    </div>
+                </div>
+
+                <div class="card highlight-card">
+                    <h3>La regla que resume todo</h3>
+                    <p><strong>WaitGroup</strong> responde <em>¿ya terminaron todas?</em> · <strong>Mutex</strong> responde <em>¿cómo protejo esta variable?</em> · <strong>Channel</strong> responde <em>¿qué produjo cada una y cuándo?</em> Los tres se usan juntos todo el tiempo.</p>
+                    <p style="margin-top:1rem; color:var(--text-muted);"><em>“Don't communicate by sharing memory; share memory by communicating.”</em> — Proverbio de Go</p>
+                </div>
+
+                <div class="card">
+                    <h3>Ejecuta los seis ejemplos de esta sección</h3>
+                    <p>Cada carpeta es un programa independiente y está comentada línea por línea. Consulta la guía en <code>goroutines/README.md</code>.</p>
+                    <div class="code-block" style="margin-top:1.25rem;">
+                        <div class="code-header">
+                            <span>Terminal</span>
+                            <button class="copy-btn">Copiar</button>
+                        </div>
+                        <pre><code class="language-bash">go run ./goroutines/01_primera_goroutine      # go y la goroutine principal
+go run ./goroutines/02_varias_goroutines      # ciclos y orden no determinista
+go run ./goroutines/03_waitgroup              # Add, Done y Wait
+go run ./goroutines/04_waitgroup_anonimas     # goroutines anónimas y closures
+go run -race ./goroutines/05_condicion_de_carrera  # carrera, Mutex y atomic
+go run ./goroutines/06_de_waitgroup_a_channel # el puente hacia los channels</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="concurrency" class="section">
+                <h2>12. Concurrencia II: Channels</h2>
+                <p class="section-lead">En la sección anterior aprendimos a <strong>lanzar</strong> goroutines y a <strong>esperarlas</strong>. Ahora falta la tercera pieza: hacerlas <strong>hablar entre sí</strong>. Un channel es un conducto tipado que transporta datos de una goroutine a otra y, al mismo tiempo, las sincroniza.</p>
+
+                <div class="card highlight-card">
+                    <h3>De dónde venimos</h3>
+                    <p>Un <code>WaitGroup</code> sabe <em>cuándo</em> terminó el trabajo, pero no lleva el resultado consigo: hay que dejarlo en una variable compartida y protegerla. Un channel resuelve las dos cosas a la vez, porque <strong>entregar un dato y sincronizar son la misma operación</strong>. Esa es la idea detrás del proverbio <em>“no te comuniques compartiendo memoria; comparte memoria comunicándote”</em>.</p>
+                </div>
+
+                <div class="concept-grid">
+                    <article class="concept-item"><span>📨</span><h3>Channel</h3><p>Conducto tipado: un <code>chan string</code> solo transporta strings.</p></article>
+                    <article class="concept-item"><span>🤝</span><h3>Sin búfer</h3><p>El envío espera al receptor. Comunica y sincroniza a la vez.</p></article>
+                    <article class="concept-item"><span>📦</span><h3>Con búfer</h3><p>Guarda hasta N valores antes de bloquear al emisor.</p></article>
+                    <article class="concept-item"><span>🚦</span><h3>select</h3><p>Espera varios channels a la vez y atiende el primero listo.</p></article>
                 </div>
 
                 <div class="channel-flow" aria-label="Flujo de comunicación mediante un channel">
@@ -764,6 +1260,78 @@ func main() {
     mensaje := &lt;-mensajes
     fmt.Println(mensaje)
 }</code></pre>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card compact-card">
+                        <h3>Channels direccionales</h3>
+                        <div class="syntax-line"><span>Ambos</span><code>c chan string</code></div>
+                        <div class="syntax-line"><span>Solo envío</span><code>c chan&lt;- string</code></div>
+                        <div class="syntax-line"><span>Solo recibo</span><code>c &lt;-chan string</code></div>
+                        <p>La flecha acompaña a la palabra <code>chan</code>. Declarar la dirección en los parámetros hace que el compilador impida errores: una función productora no podrá recibir por accidente.</p>
+                    </div>
+                    <div class="card compact-card">
+                        <h3>Recibir con dos valores</h3>
+                        <pre style="padding:0; background:transparent;"><code class="language-go">valor, abierto := &lt;-c
+
+if !abierto {
+    // El channel fue cerrado
+    // y ya no quedan valores.
+}</code></pre>
+                        <p>Recibir de un channel cerrado nunca bloquea: devuelve el valor cero del tipo y <code>false</code> en la segunda variable.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Qué hace cada operación según el estado del channel</h3>
+                    <p>Esta tabla explica casi todos los bloqueos y <em>panics</em> que verás al empezar.</p>
+                    <div class="table-scroll">
+                        <table class="compare-table">
+                            <thead>
+                                <tr><th>Estado del channel</th><th>Enviar <code>c &lt;- v</code></th><th>Recibir <code>&lt;-c</code></th><th><code>close(c)</code></th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th>nil (sin <code>make</code>)</th><td>Bloquea para siempre</td><td>Bloquea para siempre</td><td>panic</td></tr>
+                                <tr><th>Abierto y vacío</th><td>Espera un receptor</td><td>Espera un emisor</td><td>Correcto</td></tr>
+                                <tr><th>Abierto con espacio en búfer</th><td>Continúa sin bloquear</td><td>Entrega el valor más antiguo</td><td>Correcto</td></tr>
+                                <tr><th>Abierto y con búfer lleno</th><td>Espera espacio libre</td><td>Entrega y libera un espacio</td><td>Correcto</td></tr>
+                                <tr><th>Cerrado</th><td>panic</td><td>Devuelve valor cero y <code>false</code></td><td>panic</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card warning-card">
+                    <h3>⚠️ Deadlock: el error que verás primero</h3>
+                    <p>Si <code>main</code> envía por un channel sin búfer y no hay ninguna goroutine recibiendo, el programa se detiene y Go lo reporta: <code>fatal error: all goroutines are asleep - deadlock!</code></p>
+                    <div class="grid-2 mt-2">
+                        <div class="code-block bad" style="margin:0;">
+                            <div class="code-header">
+                                <span>❌ Deadlock</span>
+                                <button class="copy-btn">Copiar</button>
+                            </div>
+                            <pre><code class="language-go">c := make(chan string)
+
+// Nadie está recibiendo:
+// main se bloquea aquí para siempre.
+c &lt;- "hola"
+
+fmt.Println(&lt;-c) // Nunca se alcanza.</code></pre>
+                        </div>
+                        <div class="code-block good" style="margin:0;">
+                            <div class="code-header">
+                                <span>✅ Con un receptor</span>
+                                <button class="copy-btn">Copiar</button>
+                            </div>
+                            <pre><code class="language-go">c := make(chan string)
+
+// La goroutine envía mientras
+// main queda libre para recibir.
+go func() { c &lt;- "hola" }()
+
+fmt.Println(&lt;-c) // Imprime "hola".</code></pre>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="card highlight-card">
@@ -892,6 +1460,74 @@ func main() {
                     </ul>
                 </div>
 
+                <h3 class="subsection-title">Esperar varios channels: <code>select</code>
+                    <small>Como un <code>switch</code>, pero los casos son operaciones sobre channels.</small>
+                </h3>
+
+                <p><code>select</code> se bloquea hasta que <strong>uno</strong> de sus casos pueda avanzar. Si hay varios listos, Go elige uno al azar para que ninguno quede siempre relegado. Combinado con un temporizador, es la forma idiomática de poner un límite de espera.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>channels/04_select_y_timeout/main.go</span>
+                        <button class="copy-btn">Copiar</button>
+                    </div>
+                    <pre><code class="language-go">resultadoAna := make(chan string, 1)
+resultadoLuis := make(chan string, 1)
+
+go cocinar("Ana", "Ajiaco", 200*time.Millisecond, resultadoAna)
+go cocinar("Luis", "Sancocho", 2*time.Second, resultadoLuis) // Se pasará del límite.
+
+limite := time.NewTimer(1 * time.Second)
+defer limite.Stop()
+
+pendientes := 2
+
+for pendientes &gt; 0 {
+    select {
+    case mensaje := &lt;-resultadoAna:
+        fmt.Println(mensaje)
+        pendientes--
+
+    case mensaje := &lt;-resultadoLuis:
+        fmt.Println(mensaje)
+        pendientes--
+
+    case &lt;-limite.C:
+        // Evita esperar indefinidamente por un chef lento.
+        fmt.Println("Tiempo agotado: todavía quedan platos pendientes")
+        return
+    }
+}</code></pre>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card compact-card">
+                        <h3>Worker pool</h3>
+                        <p>Varias goroutines comparten el <strong>mismo</strong> channel de entrada. Cada trabajo lo recibe <strong>un solo</strong> worker, no todos: el channel reparte la carga automáticamente. Es el patrón para limitar cuánto trabajo concurrente permite tu programa.</p>
+                    </div>
+                    <div class="card compact-card">
+                        <h3>Cancelación con <code>context</code></h3>
+                        <p>Cuando ya no necesitas más resultados, <code>ctx.Done()</code> avisa a todas las etapas para que se detengan. Sin él, las goroutines quedarían bloqueadas enviando a un consumidor que ya no escucha: eso es una <em>fuga de goroutines</em>.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Ejecuta los seis ejemplos de channels</h3>
+                    <p>Están ordenados del envío más simple hasta un pipeline con cancelación. Cada uno está comentado línea por línea; la guía está en <code>channels/README.md</code>.</p>
+                    <div class="code-block" style="margin-top:1.25rem;">
+                        <div class="code-header">
+                            <span>Terminal</span>
+                            <button class="copy-btn">Copiar</button>
+                        </div>
+                        <pre><code class="language-bash">go run ./channels/01_basico                # enviar y recibir sin búfer
+go run ./channels/02_buffer                # búfer, len y cap
+go run ./channels/03_cierre_y_range        # close y consumo con range
+go run ./channels/04_select_y_timeout      # select y límite de espera
+go run ./channels/05_worker_pool           # varios workers y WaitGroup
+go run ./channels/06_pipeline_cancelacion  # pipeline con cancelación</code></pre>
+                    </div>
+                </div>
+
                 <div class="card interpreter-bridge">
                     <div>
                         <h3>Puente hacia el intérprete</h3>
@@ -904,7 +1540,7 @@ func main() {
             </section>
 
             <section id="advanced" class="section">
-                <h2>12. Algoritmos Avanzados y Estructuras de Datos</h2>
+                <h2>13. Algoritmos Avanzados y Estructuras de Datos</h2>
                 <p>Go no solo sirve para microservicios web; su eficiencia y manejo de punteros lo hacen increíble para implementar estructuras de datos clásicas y algoritmos complejos.</p>
 
                 <div class="card">
@@ -1041,7 +1677,7 @@ func main() {
             </section>
 
             <section id="exercises" class="section">
-                <h2>🎯 13. Ejercicios Prácticos</h2>
+                <h2>🎯 14. Ejercicios Prácticos</h2>
                 <p style="margin-bottom: 2rem;">La mejor forma de aprender es programando. Aquí tienes tres ejercicios de dificultad progresiva. ¡Intenta resolverlos en tu editor antes de ver la solución!</p>
                 
                 <div class="card exercise-card" style="border-left: 4px solid #10b981;">

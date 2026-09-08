@@ -1,5 +1,9 @@
 # Ejemplos progresivos de channels en Go
 
+> Antes de esta carpeta recorre [`goroutines/`](../goroutines/README.md): allí se
+> explica cómo lanzar goroutines y cómo esperarlas con `sync.WaitGroup`, que es
+> la base de todos los ejemplos de aquí.
+
 Los ejemplos están ordenados desde el concepto más sencillo hasta patrones de
 concurrencia más completos. Cada carpeta contiene un programa independiente.
 
@@ -38,3 +42,13 @@ close(canal)               // Avisar que no se enviarán más valores.
 
 El cierre normalmente debe hacerlo la goroutine productora. Un channel no se
 cierra para liberar memoria; se cierra para comunicar que no habrá más datos.
+
+## Qué hace cada operación según el estado del channel
+
+| Estado | `c <- v` | `<-c` | `close(c)` |
+|---|---|---|---|
+| nil (sin `make`) | Bloquea para siempre | Bloquea para siempre | panic |
+| Abierto y vacío | Espera un receptor | Espera un emisor | Correcto |
+| Abierto con espacio | Continúa sin bloquear | Entrega el más antiguo | Correcto |
+| Abierto y lleno | Espera espacio libre | Entrega y libera espacio | Correcto |
+| Cerrado | panic | Valor cero y `false` | panic |
